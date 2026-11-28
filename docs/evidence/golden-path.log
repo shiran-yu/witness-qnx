@@ -3,7 +3,7 @@
 ==> computing reference values from the build output and signing the release
 wrote <repo>/.work/reference.json.policy: release PCR policy signed for PCR 4,5,8,9, release 1 (older releases refused by the TPM)
 wrote <repo>/.work/reference.json: boot=uefi PCR4=539e0c5222d9… PCR5=3a791e0fa4d7… PCR8=961188629742… PCR9=d18561fd5642…, 257 PCR 8 + 2 PCR 9 expected events, 256 files
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 ==> waiting for witnessd
 ==> delivering the signed release policy to /data/var/witness/release-policy
 ---> Witness: starting TPM driver
@@ -43,7 +43,7 @@ enrolled 127.0.0.1:10023: <repo>/.work/state/enrolled-127.0.0.1_10023.json
   pass  device key (signed release + PCR 0,2,7) TPM released the key bound to the released boot state; it signed our nonce
 ==> attacker enables password logins in /system/etc/ssh/sshd_config
 ==> rebooting
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
   pass  attestation key              AK 329fbd6e524889b1
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
@@ -61,10 +61,10 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
                   expected 4e2e95dc5d0f3652…  got 294c7dd0399bfc3a…
 (exit 2)
 ==> restoring the released files
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 ==> attacker plants a modified TPM library that witnessd loads
 ==> rebooting
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
   pass  attestation key              AK 329fbd6e524889b1
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
@@ -82,10 +82,10 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
                   expected 80d9b3a872e6fd2a…  got 47e2bd83886f8d92…
 (exit 2)
 ==> restoring the released files
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 ==> attacker swaps the attestation agent binary for a patched copy
 ==> rebooting
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
   pass  attestation key              AK 329fbd6e524889b1
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
@@ -105,10 +105,10 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
                   expected e474343c12b04d22…  got d4f2280fee3b0be9…
 (exit 2)
 ==> restoring the released files
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 ==> attacker appends a command to /etc/settings/network, which the boot script runs as root
 ==> rebooting
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
   pass  attestation key              AK 329fbd6e524889b1
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
@@ -126,10 +126,10 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
                   expected 0d608d58383efbc0…  got 7e8e416fbe0bfe11…
 (exit 2)
 ==> restoring the released files
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 ==> attacker adds their own key to root's authorized_keys (persistence without touching /system)
 ==> rebooting
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
   pass  attestation key              AK 329fbd6e524889b1
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
@@ -147,7 +147,7 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
                   expected 9531364893473ed8…  got 6dddae22b29edaa5…
 (exit 2)
 ==> restoring the released files
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 ==> root on the device tries to extend PCR 8, run its own agent with the agent's type, borrow the measurer's type, have the device key sign a fleet report, and plant a boot hook
 # tpm-raw 80020000004100000182000000080000000940000009000000000000000001000b0000000000000000000000000000000000000000000000000000000000000000
 tpm-raw: open /dev/tpm0: Operation not permitted
@@ -193,7 +193,7 @@ wrote <repo>/.work/reference-v2.json.policy: release PCR policy signed for PCR 4
 wrote <repo>/.work/reference-v2.json: boot=uefi PCR4=539e0c5222d9… PCR5=3a791e0fa4d7… PCR8=212aa9b060f6… PCR9=d18561fd5642…, 257 PCR 8 + 2 PCR 9 expected events, 256 files
 ==> device: the update agent installs the file and the signed v2 policy, then reboots
 ==> delivering the signed release policy to /data/var/witness/release-policy
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 witnessd: release 2 recorded: older releases can no longer use the device key
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
   pass  attestation key              AK 329fbd6e524889b1
@@ -210,7 +210,7 @@ witnessd: release 2 recorded: older releases can no longer use the device key
   pass  device key (signed release + PCR 0,2,7) TPM released the key bound to the released boot state; it signed our nonce
 ==> attacker reinstalls release v1 (the old sshd_config) and its genuine signed policy
 ==> rebooting
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 ==> checked against release v1's own reference: every measurement matches v1, and the TPM still refuses the key
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
   pass  attestation key              AK 329fbd6e524889b1
@@ -245,7 +245,7 @@ witnessd: listening on port 7650
 (exit 2)
 ==> restoring the released files
 ==> delivering the signed release policy to /data/var/witness/release-policy
-started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
+started: ssh -p 10022 root@127.0.0.1 (console: .work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
   pass  attestation key              AK 329fbd6e524889b1
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
