@@ -4,8 +4,8 @@
 
 > **For** operators and manufacturers of QNX devices in the field (vehicle gateways, robot controllers,
 > medical and industrial devices) who must show that each device runs the software they released.
-> **Try it without QNX:** `cd host && uv run witness dashboard --replay tests/fixtures/fleet` (the fleet
-> below, from captured TPM evidence, verified offline). **On QNX 8.0 + QEMU:** `demo/demo.sh build up enroll verify`
+> **Try it without QNX:** `cd host && uv run witness dashboard --replay tests/fixtures/fleet` (the same
+> three scenes as the picture below, from TPM evidence captured on another run of the fleet, so the keys differ; verified offline). **On QNX 8.0 + QEMU:** `demo/demo.sh build up enroll verify`
 > ([Build and run](#build-and-run)). **Where to look:** category Low-level Software, a TPM driver as a QNX
 > resource manager ([Evidence of QNX use](#evidence-of-qnx-use)) · QNX-specific technologies, one row per
 > technology ([QNX-specific technologies](#qnx-specific-technologies)) · codelab
@@ -168,8 +168,9 @@ witnessd and witness-report.) A complete recorded run (build, boot, enroll, atta
 update, a rollback) is in [docs/evidence/golden-path.log](docs/evidence/golden-path.log), with the QNX
 boot console in [docs/evidence/qnx-console-last-boot.log](docs/evidence/qnx-console-last-boot.log); the
 signed fleet reports accepted, then rejected after a tamper, then accepted after the restore are in
-[docs/evidence/fleet-reports.log](docs/evidence/fleet-reports.log). These runs used QEMU with KVM
-(`accel: -enable-kvm -cpu host` in the log); without KVM (`-cpu max`) boots take longer.
+[docs/evidence/fleet-reports.log](docs/evidence/fleet-reports.log). The golden path and
+console used QEMU with KVM (`accel: -enable-kvm -cpu host` in the log); the fleet-report run used QEMU without
+KVM (TCG, `-cpu max`), where boots take longer.
 
 **Checked by tools Witness did not write.** On every push, [CI](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml)
 runs the verifier's tests and the offline fleet replay on a clean GitHub runner, then
