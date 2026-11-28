@@ -37,7 +37,7 @@ CHAIN = [
     ("disk", "Disk layout", "5",
      "The boot disk partition table is the released disk image's.", ("boot disk layout",)),
     ("system", "System and configuration", "8",
-     "Every file on /system and in /etc (/data/var/etc) matches the release.", ("system and /etc",)),
+     "Every file on /system, in /etc (/data/var/etc) and root's ssh keys matches the release.", ("system and /etc",)),
     ("apps", "Applications", "9",
      "Every measured application matches the release.", ("applications",)),
     ("key", "Device key", "0, 2, 4, 5, 7-9",

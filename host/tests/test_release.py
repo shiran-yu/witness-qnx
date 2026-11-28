@@ -153,3 +153,17 @@ def test_rollback_names_the_older_release():
     finding = next(f for f in verdict.findings if f["what"] == sshd)
     assert finding["older_release"] == 3
     assert describe(finding)["title"] == f"{sshd} rolled back to release 3"
+
+
+def test_root_ssh_keys_are_measured_after_etc():
+    # an authorized_keys file added on /data would otherwise persist on a TRUSTED device (R15 judge)
+    from witness.reference import build_reference
+    import os
+    image = os.path.join(os.path.dirname(__file__), "..", "..", ".work", "vm")
+    if not os.path.exists(os.path.join(image, "output", "build", "system.build")):
+        import pytest
+        pytest.skip("needs a built image in .work/vm (demo/demo.sh build)")
+    paths = [e["path"] for e in build_reference(image)["events"]["8"]]
+    root_keys = paths.index("/data/home/root/.ssh/authorized_keys")
+    assert max(i for i, p in enumerate(paths) if p.startswith("/data/var/etc/")) < root_keys
+    assert paths[-1] == "witness:system-measured"

@@ -60,6 +60,9 @@ echo "---> Witness: measuring system partition and boot configuration into PCR 8
 START_P(witness_measure_t) /proc/boot/witness-measure -p 8 -r /system
 # /etc is /data/var/etc: start_net.sh sources settings/network as shell code, sshd reads passwd/shadow
 START_P(witness_measure_t) /proc/boot/witness-measure -p 8 -r /data/var/etc
+# the keys sshd trusts for root logins: unmeasured, an added key would persist on a TRUSTED device
+START_P(witness_measure_t) /proc/boot/witness-measure -p 8 -r /data/home/root/.ssh
+START_P(witness_measure_t) /proc/boot/witness-measure -p 8 -r /data/home/prerootish/.ssh
 START_P(witness_measure_t) /proc/boot/witness-measure -p 8 -t marker -s "witness:system-measured"
 # EFI partition read-only, and no onboot hook: nothing on it runs
 mount -t dos -r /dev/hd0.efi.0 /boot

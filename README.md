@@ -26,7 +26,8 @@ signature from the TPM, three questions:
 
 1. **Is this the image we released?** UEFI firmware measures the QNX IFS (boot image) into PCR 4.
 2. **Are the system files the released ones?** Witness measures every file and symlink on the system
-   partition and in `/etc` (`/data/var/etc`, the boot configuration; 253 on the demo image) into PCR 8
+   partition and in `/etc` (`/data/var/etc`, the boot configuration; 253 on the demo image), and the
+   keys sshd trusts for root logins (3 files), into PCR 8
    right after they are mounted, before any boot script reads them, and the applications into PCR 9
    before launch. The verifier predicts all of them from the build
    output.
@@ -38,7 +39,7 @@ boot state (PCR 4, 5, 8 and 9: boot image, disk, system partition and `/etc`, ap
 release signed by the build host's **release key** (`TPM2_PolicyAuthorize`), and the firmware
 (PCR 0, 2, 7) equals this device's own. The key signs every attestation request, and the verifier
 checks its TPM policy, so a device whose measured software was changed (boot image, disk layout,
-system files, `/etc`, applications) loses its own credential and cannot fake having it. The
+system files, `/etc`, root's ssh keys, applications) loses its own credential and cannot fake having it. The
 credential does a job: the device's heartbeat reports (`witness-report`: device, uptime, sequence number; every 10 s, bound to a one-time
 challenge) reach the fleet service only signed by that key, through a QNX channel that only the report
 app's security type may open, and the fleet service accepts nothing else. A tampered device is cut off
@@ -160,8 +161,8 @@ demo/demo.sh down
 
 ### What you should see
 
-(254 measurements: 253 files and symlinks plus the end-of-measurement marker; PCR 9: witnessd and
-witness-report.) A complete recorded run (build, boot, enroll, attack, four tampers, restores, a signed
+(257 measurements: 253 files and symlinks, 3 ssh key files, and the end-of-measurement marker; PCR 9:
+witnessd and witness-report.) A complete recorded run (build, boot, enroll, attack, five tampers, restores, a signed
 update, a rollback) is in [docs/evidence/golden-path.log](docs/evidence/golden-path.log), with the QNX
 boot console in [docs/evidence/qnx-console-last-boot.log](docs/evidence/qnx-console-last-boot.log); the
 signed fleet reports accepted, then rejected after a tamper, then accepted after the restore are in
@@ -177,7 +178,7 @@ signed PCR digest equal to the SHA-256 of the PCR 0-9 values the verifier judged
 
 ```
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK 40a3d606c9912f78
+  pass  attestation key              AK 329fbd6e524889b1
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -186,7 +187,7 @@ signed PCR digest equal to the SHA-256 of the PCR 0-9 values the verifier judged
   pass  boot image (PCR 4)           IFS is the released ifs.bin (Authenticode, measured by UEFI firmware)
   pass  event log (PCR 8)            log replays to the quoted PCR
   pass  event log (PCR 9)            log replays to the quoted PCR
-  pass  system and /etc (PCR 8)      254 measurement(s) match the release
+  pass  system and /etc (PCR 8)      257 measurement(s) match the release
   pass  applications (PCR 9)         2 measurement(s) match the release
   pass  device key (signed release + PCR 0,2,7) TPM released the key bound to the released boot state; it signed our nonce
 ```
@@ -204,10 +205,10 @@ on: Operation not permitted (/proc/boot/witness-measure)
 witness-report: no channel to witnessd: Operation not permitted
 # echo touch /tmp/pwned > /boot/onboot                 (a boot hook; it would not be run anyway)
 sh: cannot create /boot/onboot: Read-only file system
-# exec 3<>/proc/471060/as      (write the memory of witnessd; the same for dev-tpm-tis and witness-report)
-sh: cannot create /proc/471060/as: Operation not permitted
+# exec 3<>/proc/495636/as      (write the memory of witnessd; the same for dev-tpm-tis and witness-report)
+sh: cannot create /proc/495636/as: Operation not permitted
 # swap /system/lib/libtss2-esys.so.1, then kill the agent so its supervisor restarts it
-  no effect: restarted agent 1073175 is a fork of supervisor 471060 (no exec), mapping the same 11 objects it loaded at the measured launch
+  no effect: restarted agent 1101847 is a fork of supervisor 495636 (no exec), mapping the same 11 objects it loaded at the measured launch
 ```
 
 The driver, `witnessd` and `witness-report` run as uid 70 (`on -T <type> -u 70:70` in the boot script),
@@ -236,7 +237,9 @@ After `tamper lib` (a modified `libtss2-rc.so.1`, loaded by `witnessd`):
 `CHANGED PCR 8 /system/lib/libtss2-rc.so.1`, device key locked. After `tamper app` (the attestation
 agent binary replaced): `/system/bin/witnessd` changed in PCR 8 and in PCR 9. After `tamper data` (a
 command appended to `/etc/settings/network`, which `start_net.sh` runs as root at boot):
-`CHANGED PCR 8 /data/var/etc/settings/network`, device key locked. After `update` (release v2,
+`CHANGED PCR 8 /data/var/etc/settings/network`, device key locked. After `tamper key` (an attacker's
+key appended to root's `authorized_keys`): `CHANGED PCR 8 /data/home/root/.ssh/authorized_keys`, device
+key locked. After `update` (release v2,
 `sshd_config` with `MaxAuthTries 3`, signed on the build host and installed over ssh): TRUSTED
 against the v2 reference, and the device key is released again, the same enrolled key. After
 `rollback` (the v1 file and its genuine signed v1 policy reinstalled): `NOT TRUSTED`, `device key:
@@ -374,12 +377,12 @@ partitioning, pulses of its own, qvm or QTD.
 - Measurement happens at boot. A file changed while the device runs is reported after the next
   boot, not before (the demo reboots after each tamper for that reason). File contents and symlink
   targets are measured; owners, modes and setuid bits are not.
-- PCR 8 covers the system partition (`/system`) and `/etc` (`/data/var/etc`). The rest of the
-  writable data partition (`/data`, e.g. `authorized_keys`, ssh host keys, logs) is not measured;
-  the stock boot script reads nothing else there as code. A root attacker can still persist there
-  without changing a measured file: an extra key in `/data/home/root/.ssh/authorized_keys` survives a
-  reboot and the device stays TRUSTED (checked in an outside review). A product would point sshd's
-  `AuthorizedKeysFile` into the measured `/etc`.
+- PCR 8 covers the system partition (`/system`), `/etc` (`/data/var/etc`) and the keys sshd trusts
+  for root logins (`/data/home/root/.ssh`, `/data/home/prerootish/.ssh`): an outside review showed that
+  an attacker's key added there kept the device TRUSTED, so they are measured now (`demo.sh tamper key`
+  names the file). The rest of the writable data partition (ssh host keys, logs, other files in home
+  directories such as `.profile`) is not measured; the stock boot script reads nothing else there as
+  code, but a login shell reads `.profile`.
 - Anti-rollback: release N's signed policy requires bits N..63 of an NV bit field (index
   `0x01005700`) to be clear, and `witnessd` sets bits 0..N-1 once the TPM has accepted release N;
   bits can be set, never cleared. Every release must be numbered: `witness reference --release-key`
