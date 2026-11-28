@@ -37,7 +37,8 @@ Each device also holds a **device key**, created inside its TPM, that the TPM le
 boot state (PCR 4, 5, 8 and 9: boot image, disk, system partition and `/etc`, applications) equals a
 release signed by the build host's **release key** (`TPM2_PolicyAuthorize`), and the firmware
 (PCR 0, 2, 7) equals this device's own. The key signs every attestation request, and the verifier
-checks its TPM policy, so a tampered device loses its own credential and cannot fake having it. The
+checks its TPM policy, so a device whose measured software was changed (boot image, disk layout,
+system files, `/etc`, applications) loses its own credential and cannot fake having it. The
 credential does a job: the device's heartbeat reports (`witness-report`: device, uptime, sequence number; every 10 s, bound to a one-time
 challenge) reach the fleet service only signed by that key, through a QNX channel that only the report
 app's security type may open, and the fleet service accepts nothing else. A tampered device is cut off
@@ -116,11 +117,13 @@ must not become a new way into the device. QNX's architecture gives both, and Wi
   attestation at 8 too, and the scheduler does not let it preempt work at QNX's default priority or above. Measured under QEMU
   ([demo/latency.sh](demo/latency.sh), [docs/evidence/latency.log](docs/evidence/latency.log)): a
   1 kHz loop at priority 10 while the host floods witnessd (~21 attestations/s) had 1, 4, 0 and 5
-  periods over 1 ms late in four 30 s runs, about as many as idle (3, 1, 3, 2); the same loop at
-  priority 7, below witnessd, had 10, 4, 39 and 73. On a busy host (runs 5-8 in the log, and an
-  independent rerun) the host's own noise reaches the guest: even idle rows show 19 to 297 late periods
-  and the flood rows no longer separate cleanly, so this contrast holds only on a quiet host. QEMU (KVM)
-  on a laptop, not hardware timings: the rows compare within a run, nothing more.
+  periods over 1 ms late in four 30 s runs, about as many as idle (3, 1, 3, 2): attestation does not
+  disturb work at the default priority. This does not show that the priority order is what protects
+  it: the same loop at priority 7, below witnessd, had 10, 4, 39 and 73 in our runs but 0 in an
+  independent rerun, because the flood mostly waits on the TPM and the guest has two vCPUs, so the loop
+  seldom competes for a CPU. On a busy host (runs 5-8 in the log) the host's own noise reaches the guest
+  and even idle rows show 19 to 297 late periods. QEMU (KVM) on a laptop, not hardware timings: the rows
+  compare within a run, nothing more.
 - *Measure before use.* The driver and the measurement tool live in the boot image, which the
   firmware measures, and run from QNX's own boot script before it reads anything on the system
   partition or in `/etc` (where `start_net.sh` sources `settings/network` as shell code). The stock
@@ -373,7 +376,10 @@ partitioning, pulses of its own, qvm or QTD.
   targets are measured; owners, modes and setuid bits are not.
 - PCR 8 covers the system partition (`/system`) and `/etc` (`/data/var/etc`). The rest of the
   writable data partition (`/data`, e.g. `authorized_keys`, ssh host keys, logs) is not measured;
-  the stock boot script reads nothing else there as code.
+  the stock boot script reads nothing else there as code. A root attacker can still persist there
+  without changing a measured file: an extra key in `/data/home/root/.ssh/authorized_keys` survives a
+  reboot and the device stays TRUSTED (checked in an outside review). A product would point sshd's
+  `AuthorizedKeysFile` into the measured `/etc`.
 - Anti-rollback: release N's signed policy requires bits N..63 of an NV bit field (index
   `0x01005700`) to be clear, and `witnessd` sets bits 0..N-1 once the TPM has accepted release N;
   bits can be set, never cleared. Every release must be numbered: `witness reference --release-key`
