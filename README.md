@@ -27,7 +27,7 @@ signature from the TPM, three questions:
 1. **Is this the image we released?** UEFI firmware measures the QNX IFS (boot image) into PCR 4.
 2. **Are the system files the released ones?** Witness measures every file and symlink on the system
    partition and in `/etc` (`/data/var/etc`, the boot configuration; 253 on the demo image), and the
-   keys sshd trusts for root logins (3 files), into PCR 8
+   home directories of the root-capable logins (ssh keys and `.profile`; 4 files), into PCR 8
    right after they are mounted, before any boot script reads them, and the applications into PCR 9
    before launch. The verifier predicts all of them from the build
    output.
@@ -39,7 +39,7 @@ boot state (PCR 4, 5, 8 and 9: boot image, disk, system partition and `/etc`, ap
 release signed by the build host's **release key** (`TPM2_PolicyAuthorize`), and the firmware
 (PCR 0, 2, 7) equals this device's own. The key signs every attestation request, and the verifier
 checks its TPM policy, so a device whose measured software was changed (boot image, disk layout,
-system files, `/etc`, root's ssh keys, applications) loses its own credential and cannot fake having it. The
+system files, `/etc`, root's home directory, applications) loses its own credential and cannot fake having it. The
 credential does a job: the device's heartbeat reports (`witness-report`: device, uptime, sequence number; every 10 s, bound to a one-time
 challenge) reach the fleet service only signed by that key, through a QNX channel that only the report
 app's security type may open, and the fleet service accepts nothing else. A tampered device is cut off
@@ -123,7 +123,9 @@ must not become a new way into the device. QNX's architecture gives both, and Wi
   it: the same loop at priority 7, below witnessd, had 10, 4, 39 and 73 in our runs but 0 in an
   independent rerun, because the flood mostly waits on the TPM and the guest has two vCPUs, so the loop
   seldom competes for a CPU. On a busy host (runs 5-8 in the log) the host's own noise reaches the guest
-  and even idle rows show 19 to 297 late periods. QEMU (KVM) on a laptop, not hardware timings: the rows
+  and even idle rows show 19 to 297 late periods; there the flood added late periods in three of the four
+  runs (297 to 2,763, 19 to 74, 167 to 193; run 6 went 46 to 11), so on a loaded host the claim does not
+  hold. QEMU (KVM) on a laptop, not hardware timings: the rows
   compare within a run, nothing more.
 - *Measure before use.* The driver and the measurement tool live in the boot image, which the
   firmware measures, and run from QNX's own boot script before it reads anything on the system
@@ -161,13 +163,13 @@ demo/demo.sh down
 
 ### What you should see
 
-(257 measurements: 253 files and symlinks, 3 ssh key files, and the end-of-measurement marker; PCR 9:
+(258 measurements: 253 files and symlinks, 4 files in root-capable home directories, and the end-of-measurement marker; PCR 9:
 witnessd and witness-report.) A complete recorded run (build, boot, enroll, attack, five tampers, restores, a signed
 update, a rollback) is in [docs/evidence/golden-path.log](docs/evidence/golden-path.log), with the QNX
 boot console in [docs/evidence/qnx-console-last-boot.log](docs/evidence/qnx-console-last-boot.log); the
 signed fleet reports accepted, then rejected after a tamper, then accepted after the restore are in
-[docs/evidence/fleet-reports.log](docs/evidence/fleet-reports.log). These runs used QEMU without KVM
-(`accel: -cpu max` in the log), so boot times there are emulation times.
+[docs/evidence/fleet-reports.log](docs/evidence/fleet-reports.log). These runs used QEMU with KVM
+(`accel: -enable-kvm -cpu host` in the log); without KVM (`-cpu max`) boots take longer.
 
 **Checked by tools Witness did not write.** On every push, [CI](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml)
 runs the verifier's tests and the offline fleet replay on a clean GitHub runner, then
@@ -178,7 +180,7 @@ signed PCR digest equal to the SHA-256 of the PCR 0-9 values the verifier judged
 
 ```
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK 329fbd6e524889b1
+  pass  attestation key              AK cb998c42e041083b
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -187,7 +189,7 @@ signed PCR digest equal to the SHA-256 of the PCR 0-9 values the verifier judged
   pass  boot image (PCR 4)           IFS is the released ifs.bin (Authenticode, measured by UEFI firmware)
   pass  event log (PCR 8)            log replays to the quoted PCR
   pass  event log (PCR 9)            log replays to the quoted PCR
-  pass  system and /etc (PCR 8)      257 measurement(s) match the release
+  pass  system and /etc (PCR 8)      258 measurement(s) match the release
   pass  applications (PCR 9)         2 measurement(s) match the release
   pass  device key (signed release + PCR 0,2,7) TPM released the key bound to the released boot state; it signed our nonce
 ```
@@ -205,10 +207,10 @@ on: Operation not permitted (/proc/boot/witness-measure)
 witness-report: no channel to witnessd: Operation not permitted
 # echo touch /tmp/pwned > /boot/onboot                 (a boot hook; it would not be run anyway)
 sh: cannot create /boot/onboot: Read-only file system
-# exec 3<>/proc/495636/as      (write the memory of witnessd; the same for dev-tpm-tis and witness-report)
-sh: cannot create /proc/495636/as: Operation not permitted
+# exec 3<>/proc/507924/as      (write the memory of witnessd; the same for dev-tpm-tis and witness-report)
+sh: cannot create /proc/507924/as: Operation not permitted
 # swap /system/lib/libtss2-esys.so.1, then kill the agent so its supervisor restarts it
-  no effect: restarted agent 1101847 is a fork of supervisor 495636 (no exec), mapping the same 11 objects it loaded at the measured launch
+  no effect: restarted agent 1114135 is a fork of supervisor 507924 (no exec), mapping the same 11 objects it loaded at the measured launch
 ```
 
 The driver, `witnessd` and `witness-report` run as uid 70 (`on -T <type> -u 70:70` in the boot script),
@@ -334,7 +336,7 @@ partitioning, pulses of its own, qvm or QTD.
 | QNX 8.0 interrupt model | `InterruptAttachThread` + `InterruptWait`, bounded with `TimerTimeout(_NTO_TIMEOUT_INTR)`; an interrupt self-test falls back to polling | [driver/tis.c](driver/tis.c); boot console line `interrupt driven` |
 | Startup and boot customisation | `mkqnximage` snippets start the driver in the IFS script and measure `/system` and `/etc` right after mount, before any boot script reads them; the IFS load address is moved so current OVMF loads it | [image/witness-image.sh](image/witness-image.sh), [image/uefi/definitions.zz_witness](image/uefi/definitions.zz_witness) |
 | Security policies | Each component runs under its own secpol type; only the measurement tool and the agent may connect to the driver, and only the report app (`witness_report_t`) to the agent's signing channel; root over ssh gets "Operation not permitted" on both | [image/witness.secpol](image/witness.secpol); `demo.sh attack` |
-| Real-time services | The agent runs at priority 8, below QNX's default 10; a 1 kHz `SCHED_FIFO` loop at 10 saw about as many late periods during an attestation flood as idle (QEMU with KVM, four quiet-host runs; two busy-host runs in the log) | [agent/witnessd.c](agent/witnessd.c) `pthread_setschedparam`; [docs/evidence/latency.log](docs/evidence/latency.log) |
+| Real-time services | The agent runs at priority 8, below QNX's default 10; a 1 kHz `SCHED_FIFO` loop at 10 saw about as many late periods during an attestation flood as idle (QEMU with KVM, four quiet-host runs; on a busy host, runs 5-8, the flood added late periods in 3 of 4) | [agent/witnessd.c](agent/witnessd.c) `pthread_setschedparam`; [docs/evidence/latency.log](docs/evidence/latency.log) |
 | QNX's TCG software stack | The agent uses the SDP's `libtss2-esys`/`-mu`/`-rc`; Witness adds the TCTI module the SDP does not ship | [tcti/tcti-witness.c](tcti/tcti-witness.c) |
 
 ## How the verifier decides
@@ -377,12 +379,13 @@ partitioning, pulses of its own, qvm or QTD.
 - Measurement happens at boot. A file changed while the device runs is reported after the next
   boot, not before (the demo reboots after each tamper for that reason). File contents and symlink
   targets are measured; owners, modes and setuid bits are not.
-- PCR 8 covers the system partition (`/system`), `/etc` (`/data/var/etc`) and the keys sshd trusts
-  for root logins (`/data/home/root/.ssh`, `/data/home/prerootish/.ssh`): an outside review showed that
-  an attacker's key added there kept the device TRUSTED, so they are measured now (`demo.sh tamper key`
-  names the file). The rest of the writable data partition (ssh host keys, logs, other files in home
-  directories such as `.profile`) is not measured; the stock boot script reads nothing else there as
-  code, but a login shell reads `.profile`.
+- PCR 8 covers the system partition (`/system`), `/etc` (`/data/var/etc`) and the home directories
+  of the root-capable logins (`/data/home/root`, `/data/home/prerootish`, `/data/home/rootish`: ssh
+  keys and `.profile`): outside reviews showed that an attacker's ssh key or `.profile` added there kept
+  the device TRUSTED, so they are measured now (`demo.sh tamper key` names the changed file; an added
+  `.profile` is reported UNEXPECTED). Adding or rotating root's ssh keys is therefore a new release.
+  The rest of the writable data partition (ssh host keys, logs, other users' homes, `/data/var/witness`)
+  is not measured; the stock boot script reads none of it as code.
 - Anti-rollback: release N's signed policy requires bits N..63 of an NV bit field (index
   `0x01005700`) to be clear, and `witnessd` sets bits 0..N-1 once the TPM has accepted release N;
   bits can be set, never cleared. Every release must be numbered: `witness reference --release-key`

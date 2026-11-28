@@ -20,8 +20,8 @@ EXIT_BOOT_SERVICES = [hashlib.sha256(b"Exit Boot Services Invocation").digest(),
 MISSING_DIGEST =hashlib.sha256(b"witness:missing").hexdigest()  # what witness-measure logs for an absent file
 SYSTEM_MARKER = "witness:system-measured"
 CONFIG_DIR = "/data/var/etc"  # /etc on the target: boot configuration read before anything is confined
-# measured after /etc, in this order: the keys sshd trusts for root logins (a key added there would otherwise persist)
-SSH_KEY_DIRS = ("/data/home/root/.ssh", "/data/home/prerootish/.ssh")
+# measured after /etc, in this order: home dirs of the root-capable logins (ssh keys, .profile); a file added there would otherwise persist
+ROOT_LOGIN_HOME_DIRS = ("/data/home/root", "/data/home/prerootish", "/data/home/rootish")
 
 
 def _manifest_path(ifs_build: str, name: str) -> str | None:
@@ -88,7 +88,7 @@ def build_reference(image_dir: str, replace: dict[str, str] | None = None) -> di
 
     system = sorted(files, key=str.encode)
     data = file_digests(os.path.join(build, "data.build"), image_dir, "/data", links)
-    measured_dirs = (CONFIG_DIR,) + SSH_KEY_DIRS
+    measured_dirs = (CONFIG_DIR,) + ROOT_LOGIN_HOME_DIRS
     ordered_data = [path for d in measured_dirs for path in sorted((p for p in data if p.startswith(d + "/")), key=str.encode)]
     files.update({path: data[path] for path in ordered_data})
     for path, host_file in (replace or {}).items():
@@ -96,7 +96,7 @@ def build_reference(image_dir: str, replace: dict[str, str] | None = None) -> di
             raise ValueError(f"{path} is not a file of this image")
         files[path] = hashlib.sha256(open(host_file, "rb").read()).hexdigest()
 
-    # PCR 8: witness-measure -r /system, -r /data/var/etc, -r each SSH_KEY_DIRS (each every file and symlink in
+    # PCR 8: witness-measure -r /system, -r /data/var/etc, -r each ROOT_LOGIN_HOME_DIRS (each every file and symlink in
     # strcmp order), then the marker
     events, pcr = {}, {}
     events["8"], pcr["8"] = _expected_events(system + ordered_data, files, SYSTEM_MARKER, links)

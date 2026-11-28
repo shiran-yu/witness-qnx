@@ -166,4 +166,5 @@ def test_root_ssh_keys_are_measured_after_etc():
     paths = [e["path"] for e in build_reference(image)["events"]["8"]]
     root_keys = paths.index("/data/home/root/.ssh/authorized_keys")
     assert max(i for i, p in enumerate(paths) if p.startswith("/data/var/etc/")) < root_keys
+    assert "/data/home/rootish/.profile" in paths  # login shell code of a root-capable account
     assert paths[-1] == "witness:system-measured"
