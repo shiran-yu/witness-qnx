@@ -139,6 +139,7 @@ def main(argv=None) -> int:
                 previous.get("previous_releases", [])
         if args.release_key and args.release_number is None:
             parser.error("--release-key needs --release-number: an unnumbered release could be rolled back to")
+        shown = args.output.replace(os.path.expanduser("~"), "~", 1)  # no local username in printed paths
         if args.release_key:
             from .release import load_release_key, policy_file_text, sign_release
             try:
@@ -149,11 +150,11 @@ def main(argv=None) -> int:
                                                         "release_number") if k in policy}
             with open(args.output + ".policy", "w") as out:
                 out.write(policy_file_text(policy))
-            print(f"wrote {args.output}.policy: release PCR policy signed for PCR 4,5,8,9"
+            print(f"wrote {shown}.policy: release PCR policy signed for PCR 4,5,8,9"
                   + (f", release {args.release_number} (older releases refused by the TPM)" if args.release_number else ""))
         with open(args.output, "w") as out:
             json.dump(result, out, indent=1)
-        print(f"wrote {args.output}: boot={result['boot_mode']} "
+        print(f"wrote {shown}: boot={result['boot_mode']} "
               + " ".join(f"PCR{k}={v[:12]}…" for k, v in sorted(result["pcr"].items()))
               + f", {len(result['events']['8'])} PCR 8 + {len(result['events']['9'])} PCR 9 expected events,"
               + f" {len(result['files'])} files")

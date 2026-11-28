@@ -52,7 +52,7 @@ start() {
         -device virtio-net-pci,netdev=net0 \
         -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
         "${tpm[@]}" -serial file:"$OUT/console.log" -pidfile "$PIDF" -daemonize ${QEMU_EXTRA:-}
-    echo "started: ssh -p $SSH_PORT root@127.0.0.1 (console: $OUT/console.log, accel: ${accel[*]})"
+    echo "started: ssh -p $SSH_PORT root@127.0.0.1 (console: ${OUT/#$HOME/\~}/console.log, accel: ${accel[*]})"
 }
 
 stop_swtpm() {
