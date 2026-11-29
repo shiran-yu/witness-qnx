@@ -6,7 +6,7 @@
  *   witness-measure -p 9 -m manifest      (one path per line, '#' comments)
  *   witness-measure -p 9 -s "text"         (measure a string, e.g. a boot phase marker)
  *
- * Each event: PCR[p] = SHA256(PCR[p] || SHA256(data)), and one log line
+ * Each event: PCR[p] = SHA256(PCR[p] || SHA256(type NUL path NUL SHA256(data))), and one log line
  *   <pcr> <sha256-hex> <type> <path-or-text>
  * The log lets a verifier replay the PCR and name the exact file that changed.
  * Depends only on libc so it can run from the IFS before the system partition is trusted. */

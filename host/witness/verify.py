@@ -63,7 +63,7 @@ def appraise(attestation: dict, nonce: bytes, reference: dict, enrollment: dict 
         return _appraise(attestation, nonce, reference, enrollment, enrolling)
     except (ValueError, KeyError, TypeError, AttributeError) as error:  # malformed evidence fails closed with a verdict
         verdict = Verdict(trusted=False, sealed="unknown")
-        verdict.checks.append(Check("evidence", False, f"malformed attestation: {error!r}"))
+        verdict.checks.append(Check("evidence", False, f"malformed attestation: {error}"))
         return verdict
 
 

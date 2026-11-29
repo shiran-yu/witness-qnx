@@ -140,11 +140,9 @@ tamper)
                      echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAttackerAttackerAttackerAttackerAttacker attacker" >> /data/home/root/.ssh/authorized_keys'
         ;;
     rename)
-        say "attacker swaps the PAM policies of su and login: the same files with the same contents, under each other's names"
-        "${SSH[@]}" 'cp -n /system/etc/pam/su /data/var/witness/pam-su.orig 2>/dev/null || true;
-                     cp -n /system/etc/pam/login /data/var/witness/pam-login.orig 2>/dev/null || true;
-                     mv /system/etc/pam/su /system/etc/pam/.su && mv /system/etc/pam/login /system/etc/pam/su &&
-                     mv /system/etc/pam/.su /system/etc/pam/login'
+        # su~ sorts into su's slot and no byte changes: a content-only PCR chain would not move
+        say "attacker renames su's PAM policy to su~ (disables it): no byte changes, same place in the measured order"
+        "${SSH[@]}" 'mv /system/etc/pam/su /system/etc/pam/su~'
         ;;
     *) echo "tamper: config|app|lib|data|key|rename" >&2; exit 2 ;;
     esac
@@ -154,7 +152,8 @@ tamper)
 restore)
     say "restoring the released files"
     "${SSH[@]}" 'rm -f /data/var/witness/injected-command-ran;
-                 for f in sshd_config:/system/etc/ssh/sshd_config witnessd:/system/bin/witnessd libtss2-rc.so.1:/system/lib/libtss2-rc.so.1 network:/data/var/etc/settings/network authorized_keys:/data/home/root/.ssh/authorized_keys pam-su:/system/etc/pam/su pam-login:/system/etc/pam/login; do
+                 [ -f /system/etc/pam/su~ ] && mv /system/etc/pam/su~ /system/etc/pam/su;
+                 for f in sshd_config:/system/etc/ssh/sshd_config witnessd:/system/bin/witnessd libtss2-rc.so.1:/system/lib/libtss2-rc.so.1 network:/data/var/etc/settings/network authorized_keys:/data/home/root/.ssh/authorized_keys; do
                      o=/data/var/witness/${f%%:*}.orig; t=${f#*:};
                      [ -f $o ] && cp $o $t.restore && mv $t.restore $t && rm $o; done; true'
     if [ -f "$WORK/reference-v1.json" ]; then  # at release v2: reinstall it (undoes a rollback)

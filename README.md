@@ -175,7 +175,7 @@ signed PCR digest equal to the SHA-256 of the PCR 0-9 values the verifier judged
 
 ```
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK e056f85477c5e0db
+  pass  attestation key              AK 4828c00e016df81d
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -238,9 +238,11 @@ agent binary replaced): `/system/bin/witnessd` changed in PCR 8 and in PCR 9. Af
 command appended to `/etc/settings/network`, which `start_net.sh` runs as root at boot):
 `CHANGED PCR 8 /data/var/etc/settings/network`, device key locked. After `tamper key` (an attacker's
 key appended to root's `authorized_keys`): `CHANGED PCR 8 /data/home/root/.ssh/authorized_keys`, device
-key locked. After `tamper rename` (the PAM policies of `su` and `login` swapped: no file content changes,
-only which name holds it): `CHANGED PCR 8 /system/etc/pam/login` and `/system/etc/pam/su`, device key
-locked, because each PCR 8 event binds the path and type as well as the content. After `update` (release v2,
+key locked. After `tamper rename` (`su`'s PAM policy renamed to `su~`: no byte changes, and `su~` sorts into the
+same place in the measured order, so a chain of content digests alone would be unchanged; the unit test
+`test_same_slot_rename_moves_only_the_bound_chain` shows exactly that): `UNEXPECTED PCR 8 /system/etc/pam/su~`,
+`NOT MEASURED PCR 8 /system/etc/pam/su`, device key locked, because each PCR 8 event binds the path and type as
+well as the content. After `update` (release v2,
 `sshd_config` with `MaxAuthTries 3`, signed on the build host and installed over ssh): TRUSTED
 against the v2 reference, and the device key is released again, the same enrolled key. After
 `rollback` (the v1 file and its genuine signed v1 policy reinstalled): `NOT TRUSTED`, `device key:

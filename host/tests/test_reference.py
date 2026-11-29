@@ -69,3 +69,27 @@ def test_captured_reference_pcrs_follow_from_its_digests(reference):
         for event in reference["events"][pcr]:
             replay = extend(replay, event_digest(event["type"], event["path"], event["sha256"]))
         assert replay.hex() == reference["pcr"][pcr]
+
+
+def test_same_slot_rename_moves_only_the_bound_chain(reference):
+    # demo.sh tamper rename: su -> su~ keeps every byte and the sorted position, so a content-only chain
+    # (the scheme before R17) stays the same while the type+path chain changes
+    events = reference["events"]["8"]
+    renamed = [dict(e, path=e["path"] + "~") if e["path"] == "/system/etc/pam/su" else e for e in events]
+    system = [e["path"] for e in renamed if e["path"].startswith("/system/")]  # one tree, measured in sorted order
+    assert sorted(system) == system  # su~ keeps su's slot
+
+    def content_only(log):
+        pcr = bytes(32)
+        for e in log:
+            pcr = extend(pcr, bytes.fromhex(e["sha256"]))
+        return pcr
+
+    def bound(log):
+        pcr = bytes(32)
+        for e in log:
+            pcr = extend(pcr, event_digest(e["type"], e["path"], e["sha256"]))
+        return pcr
+
+    assert content_only(renamed) == content_only(events)
+    assert bound(renamed) != bound(events)
