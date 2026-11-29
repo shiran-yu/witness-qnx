@@ -211,8 +211,9 @@ sh: cannot create /boot/onboot: Read-only file system
 # exec 3<>/proc/507924/as      (write the memory of witnessd; the same for dev-tpm-tis and witness-report)
 sh: cannot create /proc/507924/as: Operation not permitted
 # swap /system/lib/libtss2-esys.so.1, then kill the agent so its supervisor restarts it
-  no effect: restarted agent 1114135 is a fork of supervisor 507924 (no exec), mapping the same 11 objects it loaded at the measured launch
+  no effect: restarted agent 1863703 is a fork of supervisor 507924 (no exec), mapping the same 12 objects at the same randomised addresses as at the measured launch
 ```
+(This last line is from [docs/evidence/attack.log](docs/evidence/attack.log); the golden-path log predates the address check.)
 
 The driver, `witnessd` and `witness-report` run as uid 70 (`on -T <type> -u 70:70` in the boot script),
 and the root login's type has no `xprocess_mem_read`, `xprocess_mem_write` or `xprocess_debug` ability
@@ -222,7 +223,9 @@ must read root-only files such as `/etc/shadow`, and it exits during boot, befor
 Root can write `/system` and signal the agent, so the last check matters: the supervisor restarts the agent
 with `fork`, never `exec`, and the agent loads no library after its measured launch (the TCTI is linked
 into `witnessd`, OpenSSL is initialised before the first fork), so a swapped library (here one the agent
-maps) cannot run under the agent's type until a reboot measures it.
+maps) cannot run under the agent's type until a reboot measures it. The check is not by name alone:
+QNX randomises load addresses (`procnto -mr`), so an `exec` would map every library at new addresses,
+while the restarted agent maps all 12 at the supervisor's.
 Killing the supervisor stops attestation (denial of service; the verifier then reports the device
 unreachable, not trusted).
 

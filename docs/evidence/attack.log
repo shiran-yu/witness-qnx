@@ -1,0 +1,28 @@
+# demo.sh attack on QNX 8.0 / QEMU with KVM / swtpm, recorded 2026-11-29T10:01Z with demo/demo.sh as committed alongside this log; the no-exec check compares load addresses (procnto -mr: an exec gets new addresses, a fork keeps them)
+==> root on the device tries to extend PCR 8, run its own agent with the agent's type, borrow the measurer's type, have the device key sign a fleet report, and plant a boot hook
+# tpm-raw 80020000004100000182000000080000000940000009000000000000000001000b0000000000000000000000000000000000000000000000000000000000000000
+tpm-raw: open /dev/tpm0: Operation not permitted
+  denied
+# on -T witnessd_t /system/bin/witnessd -f -p 7651
+on: Operation not permitted (/system/bin/witnessd)
+  denied
+# on -T witness_measure_t /proc/boot/witness-measure -p 8 -s forged
+on: Operation not permitted (/proc/boot/witness-measure)
+  denied
+# witness-report -c
+witness-report: no channel to witnessd: Operation not permitted
+  denied
+# echo touch /tmp/pwned > /boot/onboot
+sh: cannot create /boot/onboot: Read-only file system
+  denied
+# exec 3<>/proc/20482/as      (write the memory of dev-tpm-tis)
+sh: cannot create /proc/20482/as: Operation not permitted
+  denied
+# exec 3<>/proc/507924/as      (write the memory of witnessd)
+sh: cannot create /proc/507924/as: Operation not permitted
+  denied
+# exec 3<>/proc/520214/as      (write the memory of witness-report)
+sh: cannot create /proc/520214/as: Operation not permitted
+  denied
+# swap /system/lib/libtss2-esys.so.1, then kill the agent so its supervisor restarts it
+  no effect: restarted agent 1863703 is a fork of supervisor 507924 (no exec), mapping the same 12 objects at the same randomised addresses as at the measured launch

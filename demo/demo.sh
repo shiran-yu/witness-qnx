@@ -211,7 +211,8 @@ attack)
     "${SSH[@]}" 'l=/system/lib/libtss2-esys.so.1; cp $l /data/var/witness/esys.orig;
                  echo "# swap $l, then kill the agent so its supervisor restarts it";
                  cp $l $l.new && echo "# patched" >> $l.new && mv $l.new $l;
-                 maps() { pidin -p $1 mem | grep -o "[^ /]*\.so[.0-9]*" | sort -u; };
+                 # name and load address of each object: ASLR (procnto -mr) gives an exec new addresses, a fork keeps them
+                 maps() { pidin -p $1 mem | awk "\$1 ~ /\\.so/ {print \$1, \$2}" | sort -u; };
                  # supervisor: the witnessd started by the boot script (parent 1); agent: its child, chosen by parent, never by pid order
                  child() { pidin -f aen | awk -v p=$1 "\$3 ~ /witnessd\$/ && \$2 == p {print \$1}"; };
                  s=$(child 1); old=$(child $s); a=; rc=0;
@@ -219,7 +220,7 @@ attack)
                      for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25; do a=$(child $s); [ -n "$a" ] && [ "$a" != "$old" ] && break; a=; sleep 1; done; fi;
                  if [ -z "$a" ]; then echo "  check not run: no restarted agent under supervisor $s within 25 s"; rc=1;
                  elif [ "$(maps $a)" != "$(maps $s)" ]; then echo "  ALLOWED: restarted agent $a maps objects its supervisor $s did not load";
-                 else echo "  no effect: restarted agent $a is a fork of supervisor $s (no exec), mapping the same $(maps $s | wc -l | tr -d " ") objects it loaded at the measured launch"; fi;
+                 else echo "  no effect: restarted agent $a is a fork of supervisor $s (no exec), mapping the same $(maps $s | wc -l | tr -d " ") objects at the same randomised addresses as at the measured launch"; fi;
                  cp /data/var/witness/esys.orig $l.new && mv $l.new $l && rm /data/var/witness/esys.orig; exit $rc'
     ;;
 down)
