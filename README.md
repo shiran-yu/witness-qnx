@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml/badge.svg)](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml)
 
+> **Demo video (2:39):** https://www.youtube.com/watch?v=rKmFyKg0H1s
+>
 > **For** operators and manufacturers of QNX devices in the field (vehicle gateways, robot controllers,
 > medical and industrial devices) who must show that each device runs the software they released.
 > **Try it without QNX:** `cd host && uv run witness dashboard --replay tests/fixtures/fleet` (the same
