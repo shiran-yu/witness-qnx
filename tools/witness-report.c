@@ -11,6 +11,8 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <netinet/in.h>
+#include <pthread.h>
+#include <sched.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -159,6 +161,10 @@ int main(int argc, char **argv)
             return 2;
         }
     }
+    /* priority 8 like witnessd: witnessd signs at the sender's priority, so the TPM work stays below QNX's default 10 */
+    struct sched_param param = {.sched_priority = 8};
+    if (pthread_setschedparam(pthread_self(), SCHED_RR, &param) != 0)
+        fprintf(stderr, "witness-report: cannot lower priority to 8\n");
     if (once)
         return report_once(server, 1, 1) == 0 ? 0 : 1;
     if (!foreground && fork() > 0)

@@ -114,9 +114,9 @@ must not become a new way into the device. QNX's architecture gives both, and Wi
   measurement tool and the agent may reach the driver (the boot script, which starts them, can too);
   a root login gets neither the driver nor their types.
 - *Priority-ordered service.* A QNX server receives messages in priority order and runs at its
-  client's priority. witnessd runs at priority 8, below QNX's default 10, so the TPM driver serves
-  attestation at 8 too, and the scheduler does not let it preempt work at QNX's default priority or above.
-  Each request's TPM work has a budget and a watchdog (above). The hackathon asks entries not to publish
+  client's priority. witnessd and the report app run at priority 8, below QNX's default 10, so the TPM
+  driver serves attestation and report signing at 8 too, and the scheduler does not let them preempt
+  work at QNX's default priority or above. Each request must arrive within a budget, and a watchdog bounds its TPM work (above). The hackathon asks entries not to publish
   performance evaluations of QNX software (licence §4.6(i), organiser answer in forum topic 45882), so this
   README makes no timing claims about the RTOS.
 - *Measure before use.* The driver and the measurement tool live in the boot image, which the
@@ -332,7 +332,7 @@ partitioning, pulses of its own, qvm or QTD.
 | QNX 8.0 interrupt model | `InterruptAttachThread` + `InterruptWait`, bounded with `TimerTimeout(_NTO_TIMEOUT_INTR)`; an interrupt self-test falls back to polling | [driver/tis.c](driver/tis.c); boot console line `interrupt driven` |
 | Startup and boot customisation | `mkqnximage` snippets start the driver in the IFS script and measure `/system` and `/etc` right after mount, before any boot script reads them; the IFS load address is moved so current OVMF loads it | [image/witness-image.sh](image/witness-image.sh), [image/uefi/definitions.zz_witness](image/uefi/definitions.zz_witness) |
 | Security policies | Each component runs under its own secpol type; only the measurement tool and the agent may connect to the driver, and only the report app (`witness_report_t`) to the agent's signing channel; root over ssh gets "Operation not permitted" on both | [image/witness.secpol](image/witness.secpol); `demo.sh attack` |
-| Real-time services | The agent runs at priority 8, below QNX's default 10, so control work at the default priority or above is scheduled first; the TPM driver serves it at the client's priority | [agent/witnessd.c](agent/witnessd.c) `pthread_setschedparam` |
+| Real-time services | The agent and the report app run at priority 8, below QNX's default 10, so control work at the default priority or above is scheduled first; the TPM driver and the agent's signing channel serve each at the client's priority | [agent/witnessd.c](agent/witnessd.c), [tools/witness-report.c](tools/witness-report.c) `pthread_setschedparam` |
 | QNX's TCG software stack | The agent uses the SDP's `libtss2-esys`/`-mu`/`-rc`; Witness adds the TCTI module the SDP does not ship | [tcti/tcti-witness.c](tcti/tcti-witness.c) |
 
 ## How the verifier decides
@@ -401,8 +401,8 @@ partitioning, pulses of its own, qvm or QTD.
   read-only `/boot` does not allow from a root shell.
 - The policy in [image/witness.secpol](image/witness.secpol) was learned with `secpolgenerate` for
   this QEMU image and then tightened by hand for the TPM paths.
-- witnessd talks to the TPM driver directly rather than through QNX's `tabrm` resource manager: in
-  testing, `tabrm` twice left a client blocked forever, and after boot witnessd is the only TPM client.
+- witnessd talks to the TPM driver directly rather than through QNX's `tabrm` resource manager: after
+  boot witnessd is the only TPM client, so it needs no broker.
 
 ## Codelab
 
