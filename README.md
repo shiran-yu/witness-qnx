@@ -2,22 +2,58 @@
 
 [![ci](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml/badge.svg)](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml)
 
-> **Demo video (2:39):** https://www.youtube.com/watch?v=rKmFyKg0H1s
->
-> **For** operators and manufacturers of QNX devices in the field (vehicle gateways, robot controllers,
-> medical and industrial devices) who must show that each device runs the software they released.
-> **Try it without QNX:** `cd host && uv run witness dashboard --replay tests/fixtures/fleet` (the same
-> three scenes as the picture below, from TPM evidence captured on another run of the fleet, so the keys differ; verified offline). **On QNX 8.0 + QEMU:** `demo/demo.sh build up enroll verify`
-> ([Build and run](#build-and-run)). **Where to look:** category Low-level Software, a TPM driver as a QNX
-> resource manager ([Evidence of QNX use](#evidence-of-qnx-use)) · QNX-specific technologies, one row per
-> technology ([QNX-specific technologies](#qnx-specific-technologies)) · codelab
-> ([docs/codelab](docs/codelab/qnx-tpm-measured-boot-qemu.md), submitted upstream as
-> [qnx/codelabs#87](https://github.com/qnx/codelabs/pull/87)).
+**Prove what a QNX device booted, name the file that changed, and lock a tampered device out of its own key.**
+For operators and manufacturers of QNX devices in the field (vehicle gateways, robot controllers,
+medical and industrial devices) who must show that each device runs the software they released.
+
+[![Demo video (2:39): recorded on QNX 8.0 under QEMU with a software TPM](docs/img/video-card.png)](https://www.youtube.com/watch?v=rKmFyKg0H1s)
+
+## What it does
+
+- **Measured boot on QNX 8.0.** A TPM 2.0 driver written as a QNX resource manager (`/dev/tpm0`), and a
+  measurer in the boot image that records every system file, `/etc` and the applications into the TPM
+  before anything runs them.
+- **Remote attestation that names the file.** A verifier predicts every measurement from the build
+  output, checks the TPM's signed quote and says which file changed: `CHANGED PCR 8 /system/etc/ssh/sshd_config`.
+- **A tampered device loses its own key.** The TPM releases the device key only in a signed release's
+  boot state, so a changed or rolled-back device can no longer sign the reports its fleet service accepts.
 
 ![Fleet dashboard: three QNX 8.0 devices on QEMU, each with its own TPM. gateway-a is trusted and its
 device key is released; gateway-b was rolled back to release 1 and gateway-c runs a changed TPM library,
 so the verifier names the file, both devices' keys stay locked, and the fleet service accepts signed reports
 only from gateway-a.](docs/img/fleet-dashboard.png)
+
+**Try it in 1 minute, without QNX** (Python 3.10+ and [uv](https://docs.astral.sh/uv/)): the same three
+scenes as the picture, from TPM evidence captured on another run of the fleet (so the keys differ),
+verified offline.
+
+```sh
+cd host && uv run witness dashboard --replay tests/fixtures/fleet    # then open http://127.0.0.1:8650
+```
+
+**Run on QNX 8.0 + QEMU** (QNX SDP 8.0, QEMU, swtpm; details in [Build and run](#build-and-run)):
+
+```sh
+demo/demo.sh build up enroll verify    # then: attack, tamper, restore, update, rollback
+```
+
+```mermaid
+flowchart LR
+  A["UEFI firmware<br/>measures the IFS<br/>PCR 4"] --> B["QNX IFS<br/>dev-tpm-tis<br/>/dev/tpm0"]
+  B --> C["witness-measure<br/>/system, /etc, apps<br/>PCR 8, 9"]
+  C --> D["TPM 2.0<br/>quote + device key"]
+  D --> E["witnessd<br/>signed answer"]
+  E --> F["host verifier<br/>names the changed file"]
+  F --> G["fleet service<br/>accepts only signed reports"]
+```
+
+**Where to look:** category Low-level Software, a TPM driver as a QNX resource manager
+([Evidence of QNX use](#evidence-of-qnx-use)) · QNX-specific technologies, one row per technology
+([QNX-specific technologies](#qnx-specific-technologies)) · [Security model](#security-model) ·
+[Limits](#limits) · codelab ([docs/codelab](docs/codelab/qnx-tpm-measured-boot-qemu.md), submitted upstream as
+[qnx/codelabs#87](https://github.com/qnx/codelabs/pull/87)).
+
+## How it works
 
 A fleet operator cannot see what a QNX device in the field actually booted. A changed binary or a
 changed config file on a gateway, a robot controller or an infusion pump looks the same from the
@@ -36,25 +72,33 @@ signature from the TPM, three questions:
 3. **If not, what changed?** The verifier replays the event log and names the file:
    `CHANGED PCR 8 /system/etc/ssh/sshd_config`.
 
+## Security model
+
 Each device also holds a **device key**, created inside its TPM, that the TPM lets it use only when the
 boot state (PCR 4, 5, 8 and 9: boot image, disk, system partition and `/etc`, applications) equals a
 release signed by the build host's **release key** (`TPM2_PolicyAuthorize`), and the firmware
 (PCR 0, 2, 7) equals this device's own. The key signs every attestation request, and the verifier
 checks its TPM policy, so a device whose measured software was changed (boot image, disk layout,
-system files, `/etc`, root's home directory, applications) loses its own credential and cannot fake having it. The
-credential does a job: the device's heartbeat reports (`witness-report`: device, uptime, sequence number; every 10 s, bound to a one-time
+system files, `/etc`, root's home directory, applications) loses its own credential and cannot fake having it.
+
+The credential does a job: the device's heartbeat reports (`witness-report`: device, uptime, sequence number; every 10 s, bound to a one-time
 challenge) reach the fleet service only signed by that key, through a QNX channel that only the report
 app's security type may open, and the fleet service accepts nothing else. A tampered device is cut off
-from its fleet backend by its own TPM from its next boot, with no operator action. A
-signed update keeps it: `demo.sh update` installs release v2 the way an update agent would (here over
+from its fleet backend by its own TPM from its next boot, with no operator action.
+
+A signed update keeps it: `demo.sh update` installs release v2 the way an update agent would (here over
 ssh) and the same key is released again, with no re-provisioning. A rollback does not: each
 release is numbered, and once the TPM has accepted release 2 it refuses release 1's genuine
-signature (`TPM2_PolicyNV` over a set-only NV bit field). A QNX security policy confines the TPM: once the device has booted, even
+signature (`TPM2_PolicyNV` over a set-only NV bit field).
+
+A QNX security policy confines the TPM: once the device has booted, even
 `root` logged in over ssh cannot open `/dev/tpm0` or take the agent's type, so it cannot extend PCRs
 or use either key; the driver, the agent and the report app run as their own uid (70), so root cannot
 read or write their memory through `/proc` either. The boot script itself can (it starts those components), so Witness replaces
 the stock mount step: nothing on `/system`, in `/etc` or on the EFI partition runs before it is
 measured, and the stock `/boot/onboot` hook is not run at all.
+
+### What runs where
 
 Everything below runs on QNX 8.0 under QEMU (x86_64, UEFI) with a software TPM (swtpm) attached
 through the standard TPM TIS interface, the same register interface a discrete TPM chip exposes.
