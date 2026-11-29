@@ -65,7 +65,7 @@ signature from the TPM, three questions:
 1. **Is this the image we released?** UEFI firmware measures the QNX IFS (boot image) into PCR 4.
 2. **Are the system files the released ones?** Witness measures every file and symlink on the system
    partition and in `/etc` (`/data/var/etc`, the boot configuration; 253 on the demo image), and the
-   home directories of the root-capable logins (ssh keys and `.profile`; 4 files), into PCR 8
+   home directories of the root-capable logins (ssh keys and settings, `.profile`; 4 files), into PCR 8
    right after they are mounted, before any boot script reads them, and the applications into PCR 9
    before launch. The verifier predicts all of them from the build
    output.
@@ -77,7 +77,7 @@ signature from the TPM, three questions:
 Each device also holds a **device key**, created inside its TPM, that the TPM lets it use only when the
 boot state (PCR 4, 5, 8 and 9: boot image, disk, system partition and `/etc`, applications) equals a
 release signed by the build host's **release key** (`TPM2_PolicyAuthorize`), and the firmware
-(PCR 0, 2, 7) equals this device's own. The key signs every attestation request, and the verifier
+(PCR 0, 2, 7) equals this device's own. While released, the key signs every attestation answer, and the verifier
 checks its TPM policy, so a device whose measured software was changed (boot image, disk layout,
 system files, `/etc`, root's home directory, applications) loses its own credential and cannot fake having it.
 
@@ -93,7 +93,7 @@ signature (`TPM2_PolicyNV` over a set-only NV bit field).
 
 A QNX security policy confines the TPM: once the device has booted, even
 `root` logged in over ssh cannot open `/dev/tpm0` or take the agent's type, so it cannot extend PCRs
-or use either key; the driver, the agent and the report app run as their own uid (70), so root cannot
+or use either key; the driver, the agent and the report app run as a dedicated non-root uid (70), so root cannot
 read or write their memory through `/proc` either. The boot script itself can (it starts those components), so Witness replaces
 the stock mount step: nothing on `/system`, in `/etc` or on the EFI partition runs before it is
 measured, and the stock `/boot/onboot` hook is not run at all.
