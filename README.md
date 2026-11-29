@@ -173,7 +173,7 @@ signed PCR digest equal to the SHA-256 of the PCR 0-9 values the verifier judged
 
 ```
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -203,9 +203,8 @@ sh: cannot create /boot/onboot: Read-only file system
 # exec 3<>/proc/507924/as      (write the memory of witnessd; the same for dev-tpm-tis and witness-report)
 sh: cannot create /proc/507924/as: Operation not permitted
 # swap /system/lib/libtss2-esys.so.1, then kill the agent so its supervisor restarts it
-  no effect: restarted agent 1863703 is a fork of supervisor 507924 (no exec), mapping the same 12 objects at the same randomised addresses as at the measured launch
+  no effect: restarted agent 1110039 is a fork of supervisor 507924 (no exec), mapping the same 11 objects at the same randomised addresses as at the measured launch
 ```
-(This last line is from [docs/evidence/attack.log](docs/evidence/attack.log); the golden-path log predates the address check.)
 
 The driver, `witnessd` and `witness-report` run as uid 70 (`on -T <type> -u 70:70` in the boot script),
 and the root login's type has no `xprocess_mem_read`, `xprocess_mem_write` or `xprocess_debug` ability

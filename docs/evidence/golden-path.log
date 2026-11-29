@@ -2,7 +2,7 @@
 ==> creating a UEFI QNX 8.0 image with the Witness layer
 ==> computing reference values from the build output and signing the release
 wrote <repo>/.work/reference.json.policy: release PCR policy signed for PCR 4,5,8,9, release 1 (older releases refused by the TPM)
-wrote <repo>/.work/reference.json: boot=uefi PCR4=8cf978ff049d… PCR5=645de8539e81… PCR8=2276cc276f8b… PCR9=d18561fd5642…, 258 PCR 8 + 2 PCR 9 expected events, 257 files
+wrote <repo>/.work/reference.json: boot=uefi PCR4=a3b45d7f11c6… PCR5=cff9c49b25e5… PCR8=070ee5d1079b… PCR9=c0f0fcc267f3…, 258 PCR 8 + 2 PCR 9 expected events, 257 files
 started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
 ==> waiting for witnessd
 ==> delivering the signed release policy to /data/var/witness/release-policy
@@ -16,7 +16,7 @@ witnessd: device key locked until a signed release policy is delivered
 witnessd: listening on port 7650
 enrolled 127.0.0.1:10023: <repo>/.work/state/enrolled-127.0.0.1_10023.json
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -29,7 +29,7 @@ enrolled 127.0.0.1:10023: <repo>/.work/state/enrolled-127.0.0.1_10023.json
   pass  applications (PCR 9)         2 measurement(s) match the release
   pass  device key (signed release + PCR 0,2,7) TPM released the key bound to the released boot state; it signed our nonce
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -45,7 +45,7 @@ enrolled 127.0.0.1:10023: <repo>/.work/state/enrolled-127.0.0.1_10023.json
 ==> rebooting
 started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -66,7 +66,7 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
 ==> rebooting
 started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -87,7 +87,7 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
 ==> rebooting
 started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -110,7 +110,7 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
 ==> rebooting
 started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -131,7 +131,7 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
 ==> rebooting
 started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -174,9 +174,9 @@ sh: cannot create /proc/507924/as: Operation not permitted
 sh: cannot create /proc/520214/as: Operation not permitted
   denied
 # swap /system/lib/libtss2-esys.so.1, then kill the agent so its supervisor restarts it
-  no effect: restarted agent 1114135 is a fork of supervisor 507924 (no exec), mapping the same 11 objects it loaded at the measured launch
+  no effect: restarted agent 1110039 is a fork of supervisor 507924 (no exec), mapping the same 11 objects at the same randomised addresses as at the measured launch
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -190,13 +190,13 @@ sh: cannot create /proc/520214/as: Operation not permitted
   pass  device key (signed release + PCR 0,2,7) TPM released the key bound to the released boot state; it signed our nonce
 ==> build host: release v2 hardens sshd (MaxAuthTries 3); reference computed and signed with the release key
 wrote <repo>/.work/reference-v2.json.policy: release PCR policy signed for PCR 4,5,8,9, release 2 (older releases refused by the TPM)
-wrote <repo>/.work/reference-v2.json: boot=uefi PCR4=8cf978ff049d… PCR5=645de8539e81… PCR8=53b4cc4d3d22… PCR9=d18561fd5642…, 258 PCR 8 + 2 PCR 9 expected events, 257 files
+wrote <repo>/.work/reference-v2.json: boot=uefi PCR4=a3b45d7f11c6… PCR5=cff9c49b25e5… PCR8=71e7b23b22c1… PCR9=c0f0fcc267f3…, 258 PCR 8 + 2 PCR 9 expected events, 257 files
 ==> device: the update agent installs the file and the signed v2 policy, then reboots
 ==> delivering the signed release policy to /data/var/witness/release-policy
 started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
 witnessd: release 2 recorded: older releases can no longer use the device key
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -213,7 +213,7 @@ witnessd: release 2 recorded: older releases can no longer use the device key
 started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
 ==> checked against release v1's own reference: every measurement matches v1, and the TPM still refuses the key
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -228,7 +228,7 @@ started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.lo
 witnessd: device key LOCKED: boot state differs from the signed release (tpm:error(2.0): policy failure in math operation or an invalid authPolicy value)
 witnessd: listening on port 7650
 127.0.0.1:10023  NOT TRUSTED   device key: locked (agent’s claim, not verified)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -247,7 +247,7 @@ witnessd: listening on port 7650
 ==> delivering the signed release policy to /data/var/witness/release-policy
 started: ssh -p 10022 root@127.0.0.1 (console: <repo>/.work/vm/output/console.log, accel: -enable-kvm -cpu host)
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK cb998c42e041083b
+  pass  attestation key              AK adf93e457ca47219
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
