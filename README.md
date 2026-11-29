@@ -101,8 +101,8 @@ chain: a release signed on the build host keeps the device's key, and once it ha
 itself refuses the older signed release, so "the version defined by the RXSWIN" cannot be swapped
 for a vulnerable earlier one.
 
-**Why QNX is the right foundation.** Attestation must not cost a control loop its deadline, and it
-must not become a new way into the device. QNX's architecture gives both, and Witness uses it:
+**Why QNX is the right foundation.** Attestation should stay below a device's control work, and it
+must not become a new way into the device. Witness uses QNX's architecture for both:
 
 - *Isolation by process, not by trust.* The TPM driver, the measurement tool and the agent are
   separate user-space processes behind QNX message passing. A fault in the network-facing agent does
@@ -162,9 +162,9 @@ boot console in [docs/evidence/qnx-console-last-boot.log](docs/evidence/qnx-cons
 signed fleet reports accepted, then rejected after a tamper, then accepted after the restore are in
 [docs/evidence/fleet-reports.log](docs/evidence/fleet-reports.log). The golden path and
 console used QEMU with KVM (`accel: -enable-kvm -cpu host` in the log); the fleet-report run used QEMU without
-KVM (TCG, `-cpu max`), where boots take longer. The film's terminal and dashboard shots were recorded
-right after the golden path on a second fresh TPM (release 2 had locked release 1 on the first), so
-they show a different attestation key (AK 366e85793f792b6b) and PIDs.
+KVM (TCG, `-cpu max`), where boots take longer. The film's terminal and dashboard shots come from a
+separate run of the same steps on its own fresh TPM, so they show a different attestation key
+(AK 366e85793f792b6b) and PIDs.
 
 **Checked by tools Witness did not write.** On every push, [CI](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml)
 runs the verifier's tests and the offline fleet replay on a clean GitHub runner, then
@@ -285,7 +285,7 @@ records the files that differ from the previous release, and `demo.sh update` pa
 
 ## Evidence of QNX use
 
-All target code is C11 built with `qcc -Vgcc_ntox86_64` for QNX 8.0 ([Makefile](Makefile), `-Werror`,
+All target code is C (`-std=gnu11`) built with `qcc -Vgcc_ntox86_64` for QNX 8.0 ([Makefile](Makefile), `-Werror`,
 stack protector, `_FORTIFY_SOURCE`; `make ARCH=aarch64le` builds for ARM too).
 
 The QNX Driver Development Kit has frameworks for serial, I2C, SPI, HID, touch, network and CAN
