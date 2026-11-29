@@ -45,7 +45,7 @@ system files, `/etc`, root's home directory, applications) loses its own credent
 credential does a job: the device's heartbeat reports (`witness-report`: device, uptime, sequence number; every 10 s, bound to a one-time
 challenge) reach the fleet service only signed by that key, through a QNX channel that only the report
 app's security type may open, and the fleet service accepts nothing else. A tampered device is cut off
-from its fleet backend by its own TPM, with no operator action. A
+from its fleet backend by its own TPM from its next boot, with no operator action. A
 signed update keeps it: `demo.sh update` installs release v2 the way an update agent would (here over
 ssh) and the same key is released again, with no re-provisioning. A rollback does not: each
 release is numbered, and once the TPM has accepted release 2 it refuses release 1's genuine
@@ -401,6 +401,9 @@ partitioning, pulses of its own, qvm or QTD.
   it (after boot the security policy denies TPM access to everything but the measurer and the
   agent; production sets an owner password or `TPMA_NV_POLICY_DELETE`); anyone with TPM access can
   set bits and so lock out releases (denial of service, not a bypass).
+- The attestation port is open to any network peer and not rate-limited: anyone who reaches it can make
+  the TPM quote and sign (each reply binds the asker's nonce, so this is denial of service, not
+  forgery). Production puts it behind the fleet network's firewall.
 - Firmware updates: the device key is bound to this device's PCR 0, 2, 7, so a firmware or Secure
   Boot db/dbx update locks it for good. The device is then re-provisioned (delete
   `/data/var/witness/device-key.blob`, reboot) and re-enrolled (`witness enroll --force`); signed
