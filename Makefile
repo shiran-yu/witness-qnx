@@ -13,7 +13,7 @@ CFLAGS = -O2 -g -Wall -Wextra -Werror -std=gnu11 -D_QNX_SOURCE -fstack-protector
 OUT = build/$(ARCH)
 
 BINS = $(OUT)/dev-tpm-tis $(OUT)/tpm-raw $(OUT)/libtss2-tcti-witness.so.0 $(OUT)/witness-measure $(OUT)/witnessd \
-       $(OUT)/rt-probe $(OUT)/witness-report
+       $(OUT)/witness-report
 
 all: $(BINS)
 
@@ -39,9 +39,6 @@ $(OUT)/witnessd: agent/witnessd.c agent/witness-report.h tcti/tcti-witness.c | $
 # signed fleet reports: the application that asks witnessd to sign over its QNX channel
 $(OUT)/witness-report: tools/witness-report.c agent/witness-report.h | $(OUT)
 	$(CC) $(CFLAGS) -o $@ tools/witness-report.c -lsocket
-
-$(OUT)/rt-probe: tools/rt-probe.c | $(OUT)  # latency test only; not in the image
-	$(CC) $(CFLAGS) -o $@ tools/rt-probe.c
 
 clean:
 	rm -rf build

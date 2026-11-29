@@ -115,18 +115,10 @@ must not become a new way into the device. QNX's architecture gives both, and Wi
   a root login gets neither the driver nor their types.
 - *Priority-ordered service.* A QNX server receives messages in priority order and runs at its
   client's priority. witnessd runs at priority 8, below QNX's default 10, so the TPM driver serves
-  attestation at 8 too, and the scheduler does not let it preempt work at QNX's default priority or above. Measured under QEMU
-  ([demo/latency.sh](demo/latency.sh), [docs/evidence/latency.log](docs/evidence/latency.log)): a
-  1 kHz loop at priority 10 while the host floods witnessd (~21 attestations/s) had 1, 4, 0 and 5
-  periods over 1 ms late in four 30 s runs, about as many as idle (3, 1, 3, 2): attestation does not
-  disturb work at the default priority. This does not show that the priority order is what protects
-  it: the same loop at priority 7, below witnessd, had 10, 4, 39 and 73 in our runs but 0 in a later
-  rerun, because the flood mostly waits on the TPM and the guest has two vCPUs, so the loop
-  seldom competes for a CPU. On a busy host (runs 5-8 in the log) the host's own noise reaches the guest
-  and even idle rows show 19 to 297 late periods; there the flood added late periods in three of the four
-  runs (297 to 2,763, 19 to 74, 167 to 193; run 6 went 46 to 11), so on a loaded host the claim does not
-  hold. QEMU (KVM) on a laptop, not hardware timings: the rows
-  compare within a run, nothing more.
+  attestation at 8 too, and the scheduler does not let it preempt work at QNX's default priority or above.
+  Each request's TPM work has a budget and a watchdog (above). The hackathon asks entries not to publish
+  performance evaluations of QNX software (licence §4.6(i), organiser answer in forum topic 45882), so this
+  README makes no timing claims about the RTOS.
 - *Measure before use.* The driver and the measurement tool live in the boot image, which the
   firmware measures, and run from QNX's own boot script before it reads anything on the system
   partition or in `/etc` (where `start_net.sh` sources `settings/network` as shell code). The stock
@@ -340,7 +332,7 @@ partitioning, pulses of its own, qvm or QTD.
 | QNX 8.0 interrupt model | `InterruptAttachThread` + `InterruptWait`, bounded with `TimerTimeout(_NTO_TIMEOUT_INTR)`; an interrupt self-test falls back to polling | [driver/tis.c](driver/tis.c); boot console line `interrupt driven` |
 | Startup and boot customisation | `mkqnximage` snippets start the driver in the IFS script and measure `/system` and `/etc` right after mount, before any boot script reads them; the IFS load address is moved so current OVMF loads it | [image/witness-image.sh](image/witness-image.sh), [image/uefi/definitions.zz_witness](image/uefi/definitions.zz_witness) |
 | Security policies | Each component runs under its own secpol type; only the measurement tool and the agent may connect to the driver, and only the report app (`witness_report_t`) to the agent's signing channel; root over ssh gets "Operation not permitted" on both | [image/witness.secpol](image/witness.secpol); `demo.sh attack` |
-| Real-time services | The agent runs at priority 8, below QNX's default 10; a 1 kHz `SCHED_FIFO` loop at 10 saw about as many late periods during an attestation flood as idle (QEMU with KVM, four quiet-host runs; on a busy host, runs 5-8, the flood added late periods in 3 of 4) | [agent/witnessd.c](agent/witnessd.c) `pthread_setschedparam`; [docs/evidence/latency.log](docs/evidence/latency.log) |
+| Real-time services | The agent runs at priority 8, below QNX's default 10, so control work at the default priority or above is scheduled first; the TPM driver serves it at the client's priority | [agent/witnessd.c](agent/witnessd.c) `pthread_setschedparam` |
 | QNX's TCG software stack | The agent uses the SDP's `libtss2-esys`/`-mu`/`-rc`; Witness adds the TCTI module the SDP does not ship | [tcti/tcti-witness.c](tcti/tcti-witness.c) |
 
 ## How the verifier decides
@@ -375,7 +367,6 @@ partitioning, pulses of its own, qvm or QTD.
 - The TPM is swtpm, a software TPM, attached through the standard TIS interface. The driver is written
   against the TIS specification and the register interface a discrete TPM exposes; it has not run on
   physical TPM hardware.
-- Timings measured under QEMU (KVM) are not hardware timings.
 - Enroll and verify under the same QEMU acceleration: with and without KVM the virtual CPU differs,
   which changes PCR 1, and the firmware check fails (`vm.sh` prints the `accel` it used).
 - The attestation key is trusted on first use; binding it to the TPM manufacturer's endorsement
