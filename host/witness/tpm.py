@@ -217,3 +217,8 @@ def signature_valid(key: EccPublicKey, quote_raw: bytes, signature_blob: bytes) 
 
 def extend(pcr: bytes, digest: bytes) -> bytes:
     return hashlib.sha256(pcr + digest).digest()
+
+
+def event_digest(kind: str, path: str, sha256_hex: str) -> bytes:
+    """What witness-measure extends for one event: SHA256(type NUL path NUL content digest), binding name and type."""
+    return hashlib.sha256(kind.encode() + b"\0" + path.encode() + b"\0" + bytes.fromhex(sha256_hex)).digest()

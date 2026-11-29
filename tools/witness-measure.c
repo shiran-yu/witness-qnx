@@ -110,10 +110,24 @@ static int log_event(unsigned pcr, const uint8_t digest[SHA256_LEN], const char 
     return 0;
 }
 
+/* What the PCR receives: SHA256(type NUL path NUL content digest), so a renamed or retyped file changes the PCR
+ * (like IMA's ima-ng template); the log keeps the content digest and the verifier recomputes this. */
+static void template_digest(const char *type, const char *what, const uint8_t digest[SHA256_LEN], uint8_t out[SHA256_LEN])
+{
+    sha256_ctx c;
+    sha256_init(&c);
+    sha256_update(&c, type, strlen(type) + 1);
+    sha256_update(&c, what, strlen(what) + 1);
+    sha256_update(&c, digest, SHA256_LEN);
+    sha256_final(&c, out);
+}
+
 static int measure_digest(unsigned pcr, const uint8_t digest[SHA256_LEN], const char *type, const char *what)
 {
     /* Extend first: if logging then fails, the PCR still records the event and verification fails closed. */
-    if (pcr_extend(pcr, digest))
+    uint8_t event[SHA256_LEN];
+    template_digest(type, what, digest, event);
+    if (pcr_extend(pcr, event))
         return -1;
     return log_event(pcr, digest, type, what);
 }
@@ -236,12 +250,12 @@ static void usage(void)
 int main(int argc, char **argv)
 {
     int pcr = -1, opt, rc = 0;
-    const char *type = "file", *manifest = NULL, *text = NULL, *tree = NULL;
+    const char *type = "file", *text_type = "string", *manifest = NULL, *text = NULL, *tree = NULL;
 
     while ((opt = getopt(argc, argv, "p:t:l:d:m:s:r:")) != -1) {
         switch (opt) {
         case 'p': pcr = atoi(optarg); break;
-        case 't': type = optarg; break;
+        case 't': type = text_type = optarg; break;
         case 'l': log_path = optarg; break;
         case 'd': device_path = optarg; break;
         case 'm': manifest = optarg; break;
@@ -258,7 +272,7 @@ int main(int argc, char **argv)
     if (text) {
         uint8_t digest[SHA256_LEN];
         sha256(text, strlen(text), digest);
-        rc |= measure_digest((unsigned)pcr, digest, "string", text) ? 1 : 0;
+        rc |= measure_digest((unsigned)pcr, digest, text_type, text) ? 1 : 0;
     }
     if (manifest)
         rc |= measure_manifest((unsigned)pcr, type, manifest) ? 1 : 0;

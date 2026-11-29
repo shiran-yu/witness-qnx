@@ -6,7 +6,7 @@ import uuid
 import pytest
 
 from witness.reference import EXIT_BOOT_SERVICES, UEFI_PCR4_PREFIX, gpt_event_digest
-from witness.tpm import extend
+from witness.tpm import event_digest, extend
 
 SECTOR = 512
 
@@ -67,5 +67,5 @@ def test_captured_reference_pcrs_follow_from_its_digests(reference):
     for pcr in ("8", "9"):
         replay = bytes(32)
         for event in reference["events"][pcr]:
-            replay = extend(replay, bytes.fromhex(event["sha256"]))
+            replay = extend(replay, event_digest(event["type"], event["path"], event["sha256"]))
         assert replay.hex() == reference["pcr"][pcr]

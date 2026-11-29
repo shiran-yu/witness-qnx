@@ -12,7 +12,7 @@ Trust chain checked, in order:
 import hashlib
 from dataclasses import dataclass, field
 
-from .tpm import (extend, parse_certify, parse_public, parse_quote, pcr_policy_digest, signature_valid, TPM_ALG_SHA256,
+from .tpm import (event_digest, extend, parse_certify, parse_public, parse_quote, pcr_policy_digest, signature_valid, TPM_ALG_SHA256,
                   TPMA_OBJECT_FIXEDTPM, TPMA_OBJECT_RESTRICTED, TPMA_OBJECT_SIGN, TPMA_OBJECT_USERWITHAUTH)
 
 AK_ATTRIBUTES = TPMA_OBJECT_FIXEDTPM | TPMA_OBJECT_RESTRICTED | TPMA_OBJECT_SIGN
@@ -44,9 +44,13 @@ class Verdict:
 def parse_eventlog(lines: list[str]) -> list[dict]:
     events = []
     for line in lines:
+        if not line.strip():
+            continue
         parts = line.split(" ", 3)
-        if len(parts) == 4:
-            events.append({"pcr": int(parts[0]), "sha256": parts[1], "type": parts[2], "path": parts[3]})
+        if len(parts) != 4 or len(parts[1]) != 64:  # a line that is not an event fails closed, never skipped
+            raise ValueError(f"event log line is not an event: {line[:80]!r}")
+        bytes.fromhex(parts[1])
+        events.append({"pcr": int(parts[0]), "sha256": parts[1], "type": parts[2], "path": parts[3]})
     return events
 
 
@@ -132,7 +136,7 @@ def _appraise(attestation: dict, nonce: bytes, reference: dict, enrollment: dict
         replay = bytes(32)
         for event in events:
             if event["pcr"] == pcr:
-                replay = extend(replay, bytes.fromhex(event["sha256"]))
+                replay = extend(replay, event_digest(event["type"], event["path"], event["sha256"]))
         ok = replay == pcrs[pcr]
         add(Check(f"event log (PCR {pcr})", ok, "log replays to the quoted PCR" if ok
                   else "log does not replay to the quoted PCR: log edited or events hidden"))

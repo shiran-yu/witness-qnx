@@ -6,7 +6,7 @@
 #   demo.sh up         boot it headless with a software TPM (swtpm) on the TIS interface
 #   demo.sh enroll     record the device's attestation key and firmware baseline (known-good boot)
 #   demo.sh verify     challenge the device and appraise its boot against the release
-#   demo.sh tamper [config|app|lib|data|key]  modify the device the way an attacker would, then reboot
+#   demo.sh tamper [config|app|lib|data|key|rename]  modify the device the way an attacker would, then reboot
 #   demo.sh restore    undo the tamper (or a rollback: reinstall the current release), reboot
 #   demo.sh update     signed release v2 (one hardened file), installed as an update agent would (here over ssh);
 #                      the device keeps its key
@@ -139,7 +139,14 @@ tamper)
         "${SSH[@]}" 'cp -n /data/home/root/.ssh/authorized_keys /data/var/witness/authorized_keys.orig 2>/dev/null || true;
                      echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAttackerAttackerAttackerAttackerAttacker attacker" >> /data/home/root/.ssh/authorized_keys'
         ;;
-    *) echo "tamper: config|app|lib|data|key" >&2; exit 2 ;;
+    rename)
+        say "attacker swaps the PAM policies of su and login: the same files with the same contents, under each other's names"
+        "${SSH[@]}" 'cp -n /system/etc/pam/su /data/var/witness/pam-su.orig 2>/dev/null || true;
+                     cp -n /system/etc/pam/login /data/var/witness/pam-login.orig 2>/dev/null || true;
+                     mv /system/etc/pam/su /system/etc/pam/.su && mv /system/etc/pam/login /system/etc/pam/su &&
+                     mv /system/etc/pam/.su /system/etc/pam/login'
+        ;;
+    *) echo "tamper: config|app|lib|data|key|rename" >&2; exit 2 ;;
     esac
     say "rebooting"
     reboot_device
@@ -147,7 +154,7 @@ tamper)
 restore)
     say "restoring the released files"
     "${SSH[@]}" 'rm -f /data/var/witness/injected-command-ran;
-                 for f in sshd_config:/system/etc/ssh/sshd_config witnessd:/system/bin/witnessd libtss2-rc.so.1:/system/lib/libtss2-rc.so.1 network:/data/var/etc/settings/network authorized_keys:/data/home/root/.ssh/authorized_keys; do
+                 for f in sshd_config:/system/etc/ssh/sshd_config witnessd:/system/bin/witnessd libtss2-rc.so.1:/system/lib/libtss2-rc.so.1 network:/data/var/etc/settings/network authorized_keys:/data/home/root/.ssh/authorized_keys pam-su:/system/etc/pam/su pam-login:/system/etc/pam/login; do
                      o=/data/var/witness/${f%%:*}.orig; t=${f#*:};
                      [ -f $o ] && cp $o $t.restore && mv $t.restore $t && rm $o; done; true'
     if [ -f "$WORK/reference-v1.json" ]; then  # at release v2: reinstall it (undoes a rollback)

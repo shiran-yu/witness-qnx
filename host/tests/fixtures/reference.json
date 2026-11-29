@@ -1,9 +1,9 @@
 {
  "version": 2,
- "created": "2026-11-27T05:04:33+00:00",
+ "created": "2026-11-29T12:13:09+00:00",
  "image": "vm",
  "boot_mode": "uefi",
- "ifs_sha256": "86478a31f9c457f479427a067449884f2789fcce260d6a8cc11dbf061763bc0e",
+ "ifs_sha256": "628899dcedb98f8e5376e529a886c3a9ab1ebb4e99a40d25f28356337c56230c",
  "events": {
   "8": [
    {
@@ -853,8 +853,13 @@
    },
    {
     "type": "file",
+    "path": "/system/bin/witness-report",
+    "sha256": "fef2de568078373b4e0385f34fa6481bbbc56a31d6e16d303cfb83978606b905"
+   },
+   {
+    "type": "file",
     "path": "/system/bin/witnessd",
-    "sha256": "9a3a0fbe106c047fe3bcc2fa4a43c5f12715126a2abd22945208e0d6245715de"
+    "sha256": "e474343c12b04d22f1b9c27dbb3ef66568ba4a60e22cc368e1d5a982918feef9"
    },
    {
     "type": "file",
@@ -879,7 +884,7 @@
    {
     "type": "file",
     "path": "/system/etc/build.date",
-    "sha256": "3d517332de43c01056e81b295c825b6bba984ac344aa194b6e05e01e1229ee3b"
+    "sha256": "420bba6c94f9b4615454d9add2c2adcec22949693aff2e23be7fd194717b37bd"
    },
    {
     "type": "file",
@@ -944,7 +949,7 @@
    {
     "type": "file",
     "path": "/system/etc/startup/post_startup.sh",
-    "sha256": "abdec35190cb51c3250eeee4aaeff236c9d05f3476d734dc6499711d0e302527"
+    "sha256": "bd87fe551b25efd5482727c18fb878c1932ec5c7f7839f6b60c130844d08da2e"
    },
    {
     "type": "file",
@@ -1209,7 +1214,7 @@
    {
     "type": "file",
     "path": "/data/var/etc/build.date",
-    "sha256": "3d517332de43c01056e81b295c825b6bba984ac344aa194b6e05e01e1229ee3b"
+    "sha256": "420bba6c94f9b4615454d9add2c2adcec22949693aff2e23be7fd194717b37bd"
    },
    {
     "type": "file",
@@ -1267,6 +1272,26 @@
     "sha256": "92489d66dbf86103a56a08108fe360ae308de48b542e696f5f20cfabb6108464"
    },
    {
+    "type": "file",
+    "path": "/data/home/root/.ssh/authorized_keys",
+    "sha256": "9531364893473ed850b75d32a2eeb2124231650651fbed6c612c541643a5bd37"
+   },
+   {
+    "type": "file",
+    "path": "/data/home/root/.ssh/environment",
+    "sha256": "75010d16d3a1a3f01a5f174bbf0e4d5abec3ca1554eda2a6a2a5ba1f845cee5e"
+   },
+   {
+    "type": "file",
+    "path": "/data/home/prerootish/.ssh/authorized_keys",
+    "sha256": "9531364893473ed850b75d32a2eeb2124231650651fbed6c612c541643a5bd37"
+   },
+   {
+    "type": "file",
+    "path": "/data/home/rootish/.profile",
+    "sha256": "36ba8ca1d6365ae82f7b0504a0148f4e1e8638a7620da62bf8efe6a8db07b71b"
+   },
+   {
     "type": "marker",
     "path": "witness:system-measured",
     "sha256": "4734ed8469f149c93052a69fca31c84cf1d3029245396faeb7b817d076dba191"
@@ -1276,21 +1301,26 @@
    {
     "type": "file",
     "path": "/system/bin/witnessd",
-    "sha256": "9a3a0fbe106c047fe3bcc2fa4a43c5f12715126a2abd22945208e0d6245715de"
+    "sha256": "e474343c12b04d22f1b9c27dbb3ef66568ba4a60e22cc368e1d5a982918feef9"
+   },
+   {
+    "type": "file",
+    "path": "/system/bin/witness-report",
+    "sha256": "fef2de568078373b4e0385f34fa6481bbbc56a31d6e16d303cfb83978606b905"
    }
   ]
  },
  "pcr": {
-  "8": "127defac2c8b88904b124a51c6b7f81b32616ff12f8fb038d382ddbf188a044c",
-  "9": "a73ab2d338b89db6e7f5659bc249de80031dc34efdc9681f46660c2899d287a6",
-  "4": "c2a443ca11d8474392c505a487a49336958cd98a0085014e22f7e1ff84c06c19",
-  "5": "26aea97b30d17309be594380fa85a40da97de400362e9191d13762cd4c857e83"
+  "8": "b1eeef8a7eb187e949a6264a1edcfc32e9143c172667cff299eb40c9a0506cd5",
+  "9": "9b4af0e2a37ff5d3f68def7c444a014b954e0982bc53ad2200747ba5d1139993",
+  "4": "b54f1c189becc543de16e428f98718c83b62458116a9f3a3ff33e272d081ee57",
+  "5": "fe6347e4cab7407832b57028d2902567604a065f423c633df296e85637226f39"
  },
  "files": {
-  "/system/etc/build.date": "3d517332de43c01056e81b295c825b6bba984ac344aa194b6e05e01e1229ee3b",
+  "/system/etc/build.date": "420bba6c94f9b4615454d9add2c2adcec22949693aff2e23be7fd194717b37bd",
   "/system/etc/profile": "61f2a9b1d5a4a75dcf262baaa69a4c8e747bd23827e138882d82682411068662",
   "/system/bin/start_net.sh": "abe38f049ea2bd08193ea3d25f40238ffa4852b917e76bedb2764aa430c516cc",
-  "/system/etc/startup/post_startup.sh": "abdec35190cb51c3250eeee4aaeff236c9d05f3476d734dc6499711d0e302527",
+  "/system/etc/startup/post_startup.sh": "bd87fe551b25efd5482727c18fb878c1932ec5c7f7839f6b60c130844d08da2e",
   "/system/lib/libstdc++.so.6": "7334d7c24ad7cef3ae5389af399eebcaf919610b67c1f43836d3881e38b40dc4",
   "/system/lib/librcheck.so.1": "4a3add8a4cbc33bb6ed8fad3bdc04e58d68f523c1ac928e36b38096f38f36168",
   "/system/lib/librcheck.so": "e99cc26a0cebc3cae1e8059ad914539bec35197bc0855bd7698716331998b992",
@@ -1435,7 +1465,8 @@
   "/system/lib/libtss2_helper.so.1": "e71146d96349f6104950cd497f7d363bf7abcceb38a92ab4d7d59bc0521a3cb0",
   "/system/lib/libtss2-tcti-witness.so.0": "12773f1ceb45127562fee2f4f98abad87b8d115569b3df3b5bbb73bd1a541705",
   "/system/bin/tpm-raw": "efe0c50b456f6ad93f0bd077450694a87b50a5946ffe6c2e45c0200e3e974d6b",
-  "/system/bin/witnessd": "9a3a0fbe106c047fe3bcc2fa4a43c5f12715126a2abd22945208e0d6245715de",
+  "/system/bin/witnessd": "e474343c12b04d22f1b9c27dbb3ef66568ba4a60e22cc368e1d5a982918feef9",
+  "/system/bin/witness-report": "fef2de568078373b4e0385f34fa6481bbbc56a31d6e16d303cfb83978606b905",
   "/system/bin/ascii": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
   "/system/bin/base64": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
   "/system/bin/basename": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
@@ -1527,19 +1558,30 @@
   "/system/bin/xxd": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
   "/system/bin/yes": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
   "/system/bin/zcat": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
-  "/data/var/etc/resolv.conf": "83ec642cfe4e6b0a3af6c2cdf73059efa82942f8721bc4ef78880391e7799e98",
-  "/data/var/etc/profile": "f2a14885f8f94772c9339ca53f6ecb3742f2a36d2275fbd1b8f35892cd102653",
-  "/data/var/etc/build.date": "3d517332de43c01056e81b295c825b6bba984ac344aa194b6e05e01e1229ee3b",
-  "/data/var/etc/passwd": "ed7ede1ed9261c7960d9d9f5ea2ea42c4b2f8a3881a5f263e433d6c88acc3541",
-  "/data/var/etc/shadow": "ad104356ca871e4a47de5fa8a22fb951bebfa5979de0f2a3757273d0de5ec82a",
-  "/data/var/etc/group": "f9bdd5a011cc8b3f5b1741e80b7784ce5666caaeb70639a5adbedf632f4bc507",
+  "/data/var/etc/build.date": "420bba6c94f9b4615454d9add2c2adcec22949693aff2e23be7fd194717b37bd",
   "/data/var/etc/default/passwd": "70a20bcf6bf666e482b2af41cfb2fcf9b0601e2d8da164883f507ca3e7cbaf49",
-  "/data/var/etc/settings/network": "0d608d58383efbc0ea7559a286b7b08b244ab1c71a590a4378f6c306031bf610",
+  "/data/var/etc/group": "f9bdd5a011cc8b3f5b1741e80b7784ce5666caaeb70639a5adbedf632f4bc507",
   "/data/var/etc/hosts": "336de0d20e14a6e526e147580ef5b0a7167a4ff4ebd788222d71e4c238e7ab2e",
+  "/data/var/etc/passwd": "ed7ede1ed9261c7960d9d9f5ea2ea42c4b2f8a3881a5f263e433d6c88acc3541",
+  "/data/var/etc/profile": "f2a14885f8f94772c9339ca53f6ecb3742f2a36d2275fbd1b8f35892cd102653",
   "/data/var/etc/protocols": "5325c2e99020cb7b4bb43717f8b4bc14440999131d4abd61b4d8a438f68b7047",
+  "/data/var/etc/resolv.conf": "83ec642cfe4e6b0a3af6c2cdf73059efa82942f8721bc4ef78880391e7799e98",
   "/data/var/etc/services": "0b208005b8da16346b4896d2d2ea10cdb5f81254ee7e2171c3a362689e09adac",
-  "/data/var/etc/system/config/pci/pcidatabase.com-tab_delimited.txt": "92489d66dbf86103a56a08108fe360ae308de48b542e696f5f20cfabb6108464"
+  "/data/var/etc/settings/network": "0d608d58383efbc0ea7559a286b7b08b244ab1c71a590a4378f6c306031bf610",
+  "/data/var/etc/shadow": "ad104356ca871e4a47de5fa8a22fb951bebfa5979de0f2a3757273d0de5ec82a",
+  "/data/var/etc/system/config/pci/pcidatabase.com-tab_delimited.txt": "92489d66dbf86103a56a08108fe360ae308de48b542e696f5f20cfabb6108464",
+  "/data/home/root/.ssh/authorized_keys": "9531364893473ed850b75d32a2eeb2124231650651fbed6c612c541643a5bd37",
+  "/data/home/root/.ssh/environment": "75010d16d3a1a3f01a5f174bbf0e4d5abec3ca1554eda2a6a2a5ba1f845cee5e",
+  "/data/home/prerootish/.ssh/authorized_keys": "9531364893473ed850b75d32a2eeb2124231650651fbed6c612c541643a5bd37",
+  "/data/home/rootish/.profile": "36ba8ca1d6365ae82f7b0504a0148f4e1e8638a7620da62bf8efe6a8db07b71b"
  },
- "ifs_authenticode": "310e5ca48e061efff7d948ebfbc5a9e11e034f72df39a726a5598b1ae97c5bf2",
- "gpt_event": "aa252eb61c3adc04d31bcb1763a4af1c0e02f079155271d464ad4e4cb523f625"
+ "ifs_authenticode": "dd19b0db95c29dd77c65afc97a38776f4c452c1b4b9e256cd85a2d0e421688ef",
+ "gpt_event": "728dfc2b4963da198f23bed838c06388e7d89fc697e75b02cba811649fc0f1e3",
+ "release": {
+  "pcr_mask": 816,
+  "approved_policy": "ea18f408a506c6d4e707ed659dd3cf79d237e590058f56849e6acdd19a3e7220",
+  "release_x": "c4635be003dd12e60027b9ddd41afb693c606f55cbbba0177c49792a8fa2fdd0",
+  "release_y": "a17b772dab058adfe639a322f94fb4bc3fbf6f9d01244aa82bdb1cce94b66983",
+  "release_number": 1
+ }
 }

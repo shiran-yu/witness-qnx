@@ -104,3 +104,12 @@ def test_extend_matches_hashlib():
         expected = hashlib.sha256(expected + digest).digest()
     assert pcr == expected
     assert tpm.extend(bytes(32), bytes(32)) == hashlib.sha256(bytes(64)).digest()
+
+
+def test_event_digest_binds_type_path_and_content():
+    content = "ab" * 32
+    base = tpm.event_digest("file", "/system/etc/a", content)
+    assert base == hashlib.sha256(b"file\0/system/etc/a\0" + bytes.fromhex(content)).digest()
+    assert base != tpm.event_digest("file", "/system/etc/b", content)
+    assert base != tpm.event_digest("link", "/system/etc/a", content)
+    assert base != tpm.event_digest("file", "/system/etc/a", "cd" * 32)

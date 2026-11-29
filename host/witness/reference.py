@@ -8,7 +8,7 @@ import struct
 
 from .buildfile import file_digests
 from .pe import authenticode_digest
-from .tpm import extend
+from .tpm import event_digest, extend
 
 # Events OVMF extends into PCR 4 before handing over to the boot application (EDK2 Tcg2Dxe):
 # EV_EFI_ACTION "Calling EFI Application from Boot Option", EV_SEPARATOR, then the application itself.
@@ -40,11 +40,11 @@ def _expected_events(manifest: list[str], files: dict[str, str], marker: str | N
         digest = files.get(path, MISSING_DIGEST)
         kind = "link" if path in links else "file" if path in files else "missing"
         events.append({"type": kind, "path": path, "sha256": digest})
-        pcr = extend(pcr, bytes.fromhex(digest))
+        pcr = extend(pcr, event_digest(kind, path, digest))
     if marker:
         digest = hashlib.sha256(marker.encode()).hexdigest()
         events.append({"type": "marker", "path": marker, "sha256": digest})
-        pcr = extend(pcr, bytes.fromhex(digest))
+        pcr = extend(pcr, event_digest("marker", marker, digest))
     return events, pcr.hex()
 
 

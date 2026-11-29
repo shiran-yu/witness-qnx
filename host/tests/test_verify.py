@@ -8,7 +8,7 @@ from conftest import ak_public_blob, flip, forge, signature_blob
 from witness.verify import appraise, enrollment_from, parse_eventlog
 
 SSHD_CONFIG = "/system/etc/ssh/sshd_config"
-DEVICE_KEY = "device key (PCR 0,2,4,5,7,8,9)"
+DEVICE_KEY = "device key (signed release + PCR 0,2,7)"  # the base capture is a signed release, as demo.sh builds
 
 
 def checks(verdict) -> dict:
@@ -243,9 +243,39 @@ def test_tampered_log_cannot_hide_change(tampered, reference, enrollment):
     assert checks(verdict)["event log (PCR 8)"] is False
 
 
+def test_eventlog_paths_swapped_fails(good, reference, enrollment):
+    # the PCR binds each event's path, so moving content between names cannot replay (R17 finding)
+    attestation = good["attestation"]
+    first, second = pcr8_lines(attestation)[:2]
+    log = attestation["eventlog"]
+    a, b = log[first].split(" ", 3), log[second].split(" ", 3)
+    log[first], log[second] = " ".join(a[:3] + [b[3]]), " ".join(b[:3] + [a[3]])
+    verdict = appraise(attestation, good["nonce"], reference, enrollment)
+    assert not verdict.trusted
+    assert checks(verdict)["event log (PCR 8)"] is False
+
+
+def test_eventlog_type_changed_fails(good, reference, enrollment):
+    # a regular file posing as a symlink (or the reverse) changes the PCR
+    attestation = good["attestation"]
+    index = pcr8_lines(attestation)[0]
+    pcr, digest, kind, path = attestation["eventlog"][index].split(" ", 3)
+    attestation["eventlog"][index] = " ".join([pcr, digest, "link" if kind != "link" else "file", path])
+    verdict = appraise(attestation, good["nonce"], reference, enrollment)
+    assert not verdict.trusted
+    assert checks(verdict)["event log (PCR 8)"] is False
+
+
 def test_parse_eventlog_keeps_spaces_in_path():
-    events = parse_eventlog(["8 " + "ab" * 32 + " file /system/my file", "garbage"])
+    events = parse_eventlog(["8 " + "ab" * 32 + " file /system/my file", ""])
     assert events == [{"pcr": 8, "sha256": "ab" * 32, "type": "file", "path": "/system/my file"}]
+
+
+def test_eventlog_junk_line_fails_closed(good, reference, enrollment):
+    attestation = good["attestation"]
+    attestation["eventlog"].append("garbage")
+    verdict = appraise(attestation, good["nonce"], reference, enrollment)
+    assert not verdict.trusted
 
 
 # --- agent errors and reference/enrollment mismatches ---

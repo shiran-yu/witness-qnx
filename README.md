@@ -156,7 +156,7 @@ demo/demo.sh down
 ### What you should see
 
 (258 measurements: 253 files and symlinks, 4 files in root-capable home directories, and the end-of-measurement marker; PCR 9:
-witnessd and witness-report.) A complete recorded run (build, boot, enroll, attack, five tampers, restores, a signed
+witnessd and witness-report.) A complete recorded run (build, boot, enroll, attack, six tampers, restores, a signed
 update, a rollback) is in [docs/evidence/golden-path.log](docs/evidence/golden-path.log), with the QNX
 boot console in [docs/evidence/qnx-console-last-boot.log](docs/evidence/qnx-console-last-boot.log); the
 signed fleet reports accepted, then rejected after a tamper, then accepted after the restore are in
@@ -218,7 +218,7 @@ with `fork`, never `exec`, and the agent loads no library after its measured lau
 into `witnessd`, OpenSSL is initialised before the first fork), so a swapped library (here one the agent
 maps) cannot run under the agent's type until a reboot measures it. The check is not by name alone:
 QNX randomises load addresses (`procnto -mr`), so an `exec` would map every library at new addresses,
-while the restarted agent maps all 12 at the supervisor's.
+while the restarted agent maps all of them (11 in the run above) at the supervisor's.
 Killing the supervisor stops attestation (denial of service; the verifier then reports the device
 unreachable, not trusted).
 
@@ -238,7 +238,9 @@ agent binary replaced): `/system/bin/witnessd` changed in PCR 8 and in PCR 9. Af
 command appended to `/etc/settings/network`, which `start_net.sh` runs as root at boot):
 `CHANGED PCR 8 /data/var/etc/settings/network`, device key locked. After `tamper key` (an attacker's
 key appended to root's `authorized_keys`): `CHANGED PCR 8 /data/home/root/.ssh/authorized_keys`, device
-key locked. After `update` (release v2,
+key locked. After `tamper rename` (the PAM policies of `su` and `login` swapped: no file content changes,
+only which name holds it): `CHANGED PCR 8 /system/etc/pam/login` and `/system/etc/pam/su`, device key
+locked, because each PCR 8 event binds the path and type as well as the content. After `update` (release v2,
 `sshd_config` with `MaxAuthTries 3`, signed on the build host and installed over ssh): TRUSTED
 against the v2 reference, and the device key is released again, the same enrolled key. After
 `rollback` (the v1 file and its genuine signed v1 policy reinstalled): `NOT TRUSTED`, `device key:
@@ -307,7 +309,7 @@ credential. Witness's mount step handles the qnx6 image this demo uses, not QTD 
 | TPM TIS driver | [driver/tis.c](driver/tis.c) `tis_open`, `wait_sts`, `tis_transmit` | `mmap_device_memory` (TIS registers at 0xFED40000, `PROT_NOCACHE`); `InterruptAttachThread` + `InterruptWait` with `_NTO_INTR_WAIT_FLAGS_UNMASK`, bounded by `TimerTimeout(_NTO_TIMEOUT_INTR)`; polling fallback if the interrupt self-test gets no wake-up |
 | Resource manager | [driver/main.c](driver/main.c) `io_write`, `io_read`, `io_notify`, `io_read_stats`, `main` | `dispatch_create`, two `resmgr_attach` paths (`/dev/tpm0`, `/dev/tpm0-stats`), custom OCB (`IOFUNC_OCB_T`, `iofunc_mount_t` ocb calloc/free) holding each client's response, `iofunc_notify` for `select`/`poll`, `procmgr_daemon` |
 | TSS2 TCTI | [tcti/tcti-witness.c](tcti/tcti-witness.c) `Tss2_Tcti_Witness_Init`, `Tss2_Tcti_Info` | standard TCTI v2 module: linked into `witnessd` (a restarted agent maps only what its supervisor loaded at launch; `demo.sh attack` checks it), and also built as `libtss2-tcti-witness.so.0` for any `libtss2-tctildr` client (`witness:/dev/tpm0`) |
-| Measurement | [tools/witness-measure.c](tools/witness-measure.c) `pcr_extend`, `measure_tree`, `measure_manifest` | runs from the IFS (`/proc/boot`), walks `/system` in sorted order (files by content, symlinks by target), raw `TPM2_PCR_Extend` through `/dev/tpm0`, event log in `/dev/shmem` |
+| Measurement | [tools/witness-measure.c](tools/witness-measure.c) `pcr_extend`, `measure_tree`, `measure_manifest` | runs from the IFS (`/proc/boot`), walks `/system` in sorted order (files by content, symlinks by target); each event extends SHA256(type, path, digest), like IMA's ima-ng template, so a renamed or retyped file changes the PCR; raw `TPM2_PCR_Extend` through `/dev/tpm0`, event log in `/dev/shmem` |
 | Attestation agent | [agent/witnessd.c](agent/witnessd.c) `create_attestation_key`, `create_device_key`, `device_key_sign`, `policy_release_number`, `record_release_number`, `answer`, `flush_stale_handles`, `main` (supervisor) | QNX TCG stack from the SDP (`libtss2-esys`, `-mu`, `-rc`) over the linked-in TCTI; `TPM2_Quote`; device key: `Create` with a `PolicyAuthorize` (release key) + `PolicyPCR` (PCR 0, 2, 7) authPolicy, `Load`, `Sign` in a policy session (`PolicyPCR` → `LoadExternal` + `VerifySignature` of the signed release policy → `PolicyAuthorize` → `PolicyPCR`), `Certify` by the AK; `fork` supervisor and `alarm` watchdog |
 | Boot customisation | [image/witness-image.sh](image/witness-image.sh) | `mkqnximage` snippets: driver started in the IFS script before the system partition is mounted; measurement in `startup_postfs`; application measurement and `witnessd` in `post_start`; IFS load address for current OVMF ([image/uefi/definitions.zz_witness](image/uefi/definitions.zz_witness)) |
 | Security policy | [image/witness.secpol](image/witness.secpol) | QNX secpol: every Witness process starts under its own type (`START_P(tpm_driver_t)` …); only `witness_measure_t` and `witnessd_t` may connect to the driver; the driver gets exactly `mem_phys` for its 4 KiB register page and `interrupt:5`. Built with `mkqnximage --secpol=secure --policy=…` |
@@ -345,8 +347,9 @@ partitioning, pulses of its own, qvm or QTD.
 - **Firmware** (PCR 0,1,2,3,6,7): must equal the enrolled values.
 - **Boot image** (PCR 4) and **disk layout** (PCR 5): predicted from the build output alone: the
   Authenticode digest of `ifs.bin` and the EDK2 GPT event of `disk-qemu`.
-- **System partition and applications** (PCR 8, 9): the event log must replay to the quoted PCR, and
-  every event must match the digest of the file in the build. Differences are named per file
+- **System partition and applications** (PCR 8, 9): the event log must replay to the quoted PCR (each
+  event's type, path and digest are bound into it, and a line that is not an event fails), and every
+  event must match the digest of the file in the build. Differences are named per file
   (changed, missing, unexpected, not measured).
 - **Device key**: its signature over `"witness:device-key:" || nonce` must verify, it must be the
   enrolled key, and its `authPolicy` must equal `TPM2_PolicyAuthorize` by the release key named in
@@ -373,8 +376,8 @@ partitioning, pulses of its own, qvm or QTD.
 - The attestation key is trusted on first use; binding it to the TPM manufacturer's endorsement
   certificate is the production step, and swtpm has no manufacturer certificate.
 - Measurement happens at boot. A file changed while the device runs is reported after the next
-  boot, not before (the demo reboots after each tamper for that reason). File contents and symlink
-  targets are measured; owners, modes and setuid bits are not.
+  boot, not before (the demo reboots after each tamper for that reason). File paths, types (file or
+  symlink), contents and symlink targets are measured; owners, modes and setuid bits are not.
 - PCR 8 covers the system partition (`/system`), `/etc` (`/data/var/etc`) and the home directories
   of the root-capable logins (`/data/home/root`, `/data/home/prerootish`, `/data/home/rootish`: ssh
   keys and `.profile`): outside reviews showed that an attacker's ssh key or `.profile` added there kept

@@ -1,9 +1,9 @@
 {
  "version": 2,
- "created": "2026-11-28T16:55:58+00:00",
+ "created": "2026-11-29T12:14:01+00:00",
  "image": "vm",
  "boot_mode": "uefi",
- "ifs_sha256": "cbf253da0c0d3ca968091c193a69124ef242faf2bb1b1760343a2d8cd66d035d",
+ "ifs_sha256": "628899dcedb98f8e5376e529a886c3a9ab1ebb4e99a40d25f28356337c56230c",
  "events": {
   "8": [
    {
@@ -854,7 +854,7 @@
    {
     "type": "file",
     "path": "/system/bin/witness-report",
-    "sha256": "1188f77a7ba0b33805eabfb8a48f292e9462be7cd6bcd12385ca248a3fd95175"
+    "sha256": "fef2de568078373b4e0385f34fa6481bbbc56a31d6e16d303cfb83978606b905"
    },
    {
     "type": "file",
@@ -884,7 +884,7 @@
    {
     "type": "file",
     "path": "/system/etc/build.date",
-    "sha256": "cf23952caed30b76e5fcd097f49b6ed093d63e33f5e251fa3c523ecb5e2d60dc"
+    "sha256": "420bba6c94f9b4615454d9add2c2adcec22949693aff2e23be7fd194717b37bd"
    },
    {
     "type": "file",
@@ -1214,7 +1214,7 @@
    {
     "type": "file",
     "path": "/data/var/etc/build.date",
-    "sha256": "cf23952caed30b76e5fcd097f49b6ed093d63e33f5e251fa3c523ecb5e2d60dc"
+    "sha256": "420bba6c94f9b4615454d9add2c2adcec22949693aff2e23be7fd194717b37bd"
    },
    {
     "type": "file",
@@ -1306,18 +1306,18 @@
    {
     "type": "file",
     "path": "/system/bin/witness-report",
-    "sha256": "1188f77a7ba0b33805eabfb8a48f292e9462be7cd6bcd12385ca248a3fd95175"
+    "sha256": "fef2de568078373b4e0385f34fa6481bbbc56a31d6e16d303cfb83978606b905"
    }
   ]
  },
  "pcr": {
-  "8": "617117f1065695522518cf18a2cde97118331015838952fea61c49cd6eceaaff",
-  "9": "d18561fd5642cdcc284a24f8bc1943a9d57702ce5138176a9428db421dec6df3",
-  "4": "ed4e91e40bb62b562e14f0fa79b869e73928bd03ec1defa8ae0c8e53384567f4",
-  "5": "fe2dfd0b0346e8c9d8112788c77f7e8acea2f2a815f1bb12950ee7b54fdd2735"
+  "8": "c9c85b066f15a5ec3db1c55f84cf6b908cd9b38758243e1246be93c8191148ed",
+  "9": "9b4af0e2a37ff5d3f68def7c444a014b954e0982bc53ad2200747ba5d1139993",
+  "4": "b54f1c189becc543de16e428f98718c83b62458116a9f3a3ff33e272d081ee57",
+  "5": "fe6347e4cab7407832b57028d2902567604a065f423c633df296e85637226f39"
  },
  "files": {
-  "/system/etc/build.date": "cf23952caed30b76e5fcd097f49b6ed093d63e33f5e251fa3c523ecb5e2d60dc",
+  "/system/etc/build.date": "420bba6c94f9b4615454d9add2c2adcec22949693aff2e23be7fd194717b37bd",
   "/system/etc/profile": "61f2a9b1d5a4a75dcf262baaa69a4c8e747bd23827e138882d82682411068662",
   "/system/bin/start_net.sh": "abe38f049ea2bd08193ea3d25f40238ffa4852b917e76bedb2764aa430c516cc",
   "/system/etc/startup/post_startup.sh": "bd87fe551b25efd5482727c18fb878c1932ec5c7f7839f6b60c130844d08da2e",
@@ -1466,7 +1466,7 @@
   "/system/lib/libtss2-tcti-witness.so.0": "12773f1ceb45127562fee2f4f98abad87b8d115569b3df3b5bbb73bd1a541705",
   "/system/bin/tpm-raw": "efe0c50b456f6ad93f0bd077450694a87b50a5946ffe6c2e45c0200e3e974d6b",
   "/system/bin/witnessd": "e474343c12b04d22f1b9c27dbb3ef66568ba4a60e22cc368e1d5a982918feef9",
-  "/system/bin/witness-report": "1188f77a7ba0b33805eabfb8a48f292e9462be7cd6bcd12385ca248a3fd95175",
+  "/system/bin/witness-report": "fef2de568078373b4e0385f34fa6481bbbc56a31d6e16d303cfb83978606b905",
   "/system/bin/ascii": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
   "/system/bin/base64": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
   "/system/bin/basename": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
@@ -1558,7 +1558,7 @@
   "/system/bin/xxd": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
   "/system/bin/yes": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
   "/system/bin/zcat": "6a996df5995e6108cf9b1bb33d5ddaf79fd356a9b9d5e708c28d5b8715722051",
-  "/data/var/etc/build.date": "cf23952caed30b76e5fcd097f49b6ed093d63e33f5e251fa3c523ecb5e2d60dc",
+  "/data/var/etc/build.date": "420bba6c94f9b4615454d9add2c2adcec22949693aff2e23be7fd194717b37bd",
   "/data/var/etc/default/passwd": "70a20bcf6bf666e482b2af41cfb2fcf9b0601e2d8da164883f507ca3e7cbaf49",
   "/data/var/etc/group": "f9bdd5a011cc8b3f5b1741e80b7784ce5666caaeb70639a5adbedf632f4bc507",
   "/data/var/etc/hosts": "336de0d20e14a6e526e147580ef5b0a7167a4ff4ebd788222d71e4c238e7ab2e",
@@ -1578,8 +1578,8 @@
  "replaced": [
   "/system/etc/ssh/sshd_config"
  ],
- "ifs_authenticode": "3b4e915d5b42cc3e03450c37940bc921898f0ab24b1eec2c348e32aaacaa22b1",
- "gpt_event": "a4284c483f95c46945f2418782dd4b463c513364cf88f814300c15dfa9d724eb",
+ "ifs_authenticode": "dd19b0db95c29dd77c65afc97a38776f4c452c1b4b9e256cd85a2d0e421688ef",
+ "gpt_event": "728dfc2b4963da198f23bed838c06388e7d89fc697e75b02cba811649fc0f1e3",
  "previous_releases": [
   {
    "release_number": 1,
@@ -1590,7 +1590,7 @@
  ],
  "release": {
   "pcr_mask": 816,
-  "approved_policy": "92b03d91f7f0db1efa0f6e34001d50c7924d9b52ee05918ff560b41da4db1387",
+  "approved_policy": "49d66a0f959eafada3bc1cdd27a59ff186a226f01d4176992d38406b7065de2a",
   "release_x": "c4635be003dd12e60027b9ddd41afb693c606f55cbbba0177c49792a8fa2fdd0",
   "release_y": "a17b772dab058adfe639a322f94fb4bc3fbf6f9d01244aa82bdb1cce94b66983",
   "release_number": 2
