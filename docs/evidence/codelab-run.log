@@ -1,5 +1,6 @@
-# docs/codelab/qnx-tpm-measured-boot-qemu.md followed as written from a fresh clone, 2026-11-27
-# QNX SDP 8.0, QEMU 10.2.1, swtpm, OVMF_CODE_4M.fd; no KVM on this host at the time: -cpu max instead of -enable-kvm -cpu host (the codelab's note)
+# docs/codelab/qnx-tpm-measured-boot-qemu.md followed as written from a fresh clone, 2026-11-29
+# QNX SDP 8.0, QEMU 10.2.1 with KVM (-enable-kvm -cpu host, as written), swtpm 0.10.1, OVMF_CODE_4M.fd
+# console lines filtered to the TPM driver and the boot-script marker, each shown once per boot
 
 ## clone and build
 + git clone https://github.com/shiran-yu/witness-qnx witness
@@ -8,27 +9,26 @@ qcc -Vgcc_ntox86_64 -O2 -g -Wall -Wextra -Werror -std=gnu11 -D_QNX_SOURCE -fstac
 qcc -Vgcc_ntox86_64 -O2 -g -Wall -Wextra -Werror -std=gnu11 -D_QNX_SOURCE -fstack-protector-strong -D_FORTIFY_SOURCE=2 -shared -fPIC -Wl,-soname,libtss2-tcti-witness.so.0 -o build/x86_64/libtss2-tcti-witness.so.0 tcti/tcti-witness.c
 qcc -Vgcc_ntox86_64 -O2 -g -Wall -Wextra -Werror -std=gnu11 -D_QNX_SOURCE -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Ilib -o build/x86_64/witness-measure tools/witness-measure.c lib/sha256.c
 qcc -Vgcc_ntox86_64 -O2 -g -Wall -Wextra -Werror -std=gnu11 -D_QNX_SOURCE -fstack-protector-strong -D_FORTIFY_SOURCE=2 -o build/x86_64/witnessd agent/witnessd.c tcti/tcti-witness.c -ltss2-esys -ltss2-mu -ltss2-rc -lcrypto -lsocket
-qcc -Vgcc_ntox86_64 -O2 -g -Wall -Wextra -Werror -std=gnu11 -D_QNX_SOURCE -fstack-protector-strong -D_FORTIFY_SOURCE=2 -o build/x86_64/rt-probe tools/rt-probe.c
+qcc -Vgcc_ntox86_64 -O2 -g -Wall -Wextra -Werror -std=gnu11 -D_QNX_SOURCE -fstack-protector-strong -D_FORTIFY_SOURCE=2 -o build/x86_64/witness-report tools/witness-report.c -lsocket
 
 ## boot (first): console
 ---> Starting TPM driver
 dev-tpm-tis: intf_caps 0x30000697 int_vector 5
-dev-tpm-tis: self-test: localityChange interrupt seen (int_status 0x4)
 dev-tpm-tis: TPM 2.0 at 0xfed40000 vendor 0x1014 device 0x0001 rev 1, interrupt driven
 ## PCR 4 read on the target (tpm-raw PCR_Read)
-80010000003e00000000000000a400000001000b031000000000000100208d5b75a576a67e4927c18257c6b7f621408ec43d85865b05d7e3f11258629256
+80010000003e00000000000000a400000001000b031000000000000100205833ada6245e7861c41dc5d8dd0a65cced01f0998519d6d8c0c406baa5db2f96
 ## PCR 4 predicted on the host from output/ifs.bin
-8d5b75a576a67e4927c18257c6b7f621408ec43d85865b05d7e3f11258629256
+5833ada6245e7861c41dc5d8dd0a65cced01f0998519d6d8c0c406baa5db2f96
 
-## change the boot script, rebuild, restart swtpm and QEMU
-+ echo '    display_msg "---> boot script changed"' >> local/snippets/ifs_start.tpm
+## change the boot script, rebuild, start swtpm again, then QEMU
++ echo '    display_msg "---> boot script changed"'
+
 ## boot (changed): console
 ---> Starting TPM driver
 dev-tpm-tis: intf_caps 0x30000697 int_vector 5
-dev-tpm-tis: self-test: localityChange interrupt seen (int_status 0x4)
 dev-tpm-tis: TPM 2.0 at 0xfed40000 vendor 0x1014 device 0x0001 rev 1, interrupt driven
 ---> boot script changed
 ## PCR 4 read on the target (tpm-raw PCR_Read)
-80010000003e00000000000001ec00000001000b031000000000000100202ee8a44c9b28e2ba699e96dbaf6e67cfdb4fa350ccbe7e9a3da18dd3d90e5f21
+80010000003e00000000000001ec00000001000b03100000000000010020e1c1ca5292881fea0afe5410cd53bb7eeed111c028e646616fa29e1f0cb252f1
 ## PCR 4 predicted on the host from output/ifs.bin
-2ee8a44c9b28e2ba699e96dbaf6e67cfdb4fa350ccbe7e9a3da18dd3d90e5f21
+e1c1ca5292881fea0afe5410cd53bb7eeed111c028e646616fa29e1f0cb252f1

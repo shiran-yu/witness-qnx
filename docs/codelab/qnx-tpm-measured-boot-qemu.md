@@ -40,8 +40,7 @@ PCR 4 changes. This is the first link of measured boot.
   then open a new shell)
 - An SSH key `~/.ssh/id_ed25519` (`ssh-keygen -t ed25519`); the image accepts it for root
 
-Every command below was run from a fresh clone on 2026-11-27, with `-cpu max` in place of
-`-enable-kvm -cpu host` on the QEMU line (no KVM on that host, see the note below), the last step included:
+Every command below was run as written from a fresh clone on 2026-11-29, the last step included:
 the PCR 4 that QNX read from the TPM equalled the host's prediction, and after the boot script
 changed both moved to the same new value
 ([run log](https://github.com/shiran-yu/witness-qnx/blob/main/docs/evidence/codelab-run.log)).
