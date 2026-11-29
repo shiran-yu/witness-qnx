@@ -120,8 +120,8 @@ must not become a new way into the device. QNX's architecture gives both, and Wi
   1 kHz loop at priority 10 while the host floods witnessd (~21 attestations/s) had 1, 4, 0 and 5
   periods over 1 ms late in four 30 s runs, about as many as idle (3, 1, 3, 2): attestation does not
   disturb work at the default priority. This does not show that the priority order is what protects
-  it: the same loop at priority 7, below witnessd, had 10, 4, 39 and 73 in our runs but 0 in an
-  independent rerun, because the flood mostly waits on the TPM and the guest has two vCPUs, so the loop
+  it: the same loop at priority 7, below witnessd, had 10, 4, 39 and 73 in our runs but 0 in a later
+  rerun, because the flood mostly waits on the TPM and the guest has two vCPUs, so the loop
   seldom competes for a CPU. On a busy host (runs 5-8 in the log) the host's own noise reaches the guest
   and even idle rows show 19 to 297 late periods; there the flood added late periods in three of the four
   runs (297 to 2,763, 19 to 74, 167 to 193; run 6 went 46 to 11), so on a loaded host the claim does not
@@ -174,7 +174,7 @@ KVM (TCG, `-cpu max`), where boots take longer.
 
 **Checked by tools Witness did not write.** On every push, [CI](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml)
 runs the verifier's tests and the offline fleet replay on a clean GitHub runner, then
-[scripts/independent-check.sh](scripts/independent-check.sh) hands each captured device's quote to
+[scripts/independent-check.sh](scripts/independent-check.sh) hands the quote of each of the three captured fleet devices to
 tpm2-tools from the Ubuntu archive: `tpm2_checkquote` accepts the attestation key's signature over the
 verifier's nonce, rejects a wrong nonce and a quote with one byte changed, and `tpm2_print` shows the
 signed PCR digest equal to the SHA-256 of the PCR 0-9 values the verifier judged.
