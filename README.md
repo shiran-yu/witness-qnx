@@ -420,12 +420,6 @@ teaches the first link on its own: boot QNX 8.0 through UEFI with a software TPM
 QNX through `dev-tpm-tis`, and predict the same value on the host from `ifs.bin`. Submitted upstream to
 QNX's codelab collection: [qnx/codelabs#87](https://github.com/qnx/codelabs/pull/87).
 
-## AI tools used
-
-Claude Code (Anthropic) wrote most of the code, scripts and documentation under the author's
-direction; every result shown above was produced by running it on QNX 8.0 under QEMU. The demo
-video's narration is the author's own voice, synthesised with an AI voice model.
-
 ## Licence
 
 Apache-2.0, see [LICENSE](LICENSE).
