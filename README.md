@@ -162,7 +162,9 @@ boot console in [docs/evidence/qnx-console-last-boot.log](docs/evidence/qnx-cons
 signed fleet reports accepted, then rejected after a tamper, then accepted after the restore are in
 [docs/evidence/fleet-reports.log](docs/evidence/fleet-reports.log). The golden path and
 console used QEMU with KVM (`accel: -enable-kvm -cpu host` in the log); the fleet-report run used QEMU without
-KVM (TCG, `-cpu max`), where boots take longer.
+KVM (TCG, `-cpu max`), where boots take longer. The film's terminal and dashboard shots were recorded
+right after the golden path on a second fresh TPM (release 2 had locked release 1 on the first), so
+they show a different attestation key (AK 36a39a0c743be3da) and PIDs.
 
 **Checked by tools Witness did not write.** On every push, [CI](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml)
 runs the verifier's tests and the offline fleet replay on a clean GitHub runner, then
