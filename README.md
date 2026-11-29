@@ -164,7 +164,7 @@ signed fleet reports accepted, then rejected after a tamper, then accepted after
 console used QEMU with KVM (`accel: -enable-kvm -cpu host` in the log); the fleet-report run used QEMU without
 KVM (TCG, `-cpu max`), where boots take longer. The film's terminal and dashboard shots were recorded
 right after the golden path on a second fresh TPM (release 2 had locked release 1 on the first), so
-they show a different attestation key (AK 36a39a0c743be3da) and PIDs.
+they show a different attestation key (AK 366e85793f792b6b) and PIDs.
 
 **Checked by tools Witness did not write.** On every push, [CI](https://github.com/shiran-yu/witness-qnx/actions/workflows/ci.yml)
 runs the verifier's tests and the offline fleet replay on a clean GitHub runner, then
@@ -175,7 +175,7 @@ signed PCR digest equal to the SHA-256 of the PCR 0-9 values the verifier judged
 
 ```
 127.0.0.1:10023  TRUSTED   device key: released (proven by TPM signature)
-  pass  attestation key              AK adf93e457ca47219
+  pass  attestation key              AK e056f85477c5e0db
   pass  quote signature              ECDSA P-256 over TPMS_ATTEST
   pass  freshness                    quote carries this request's nonce
   pass  PCR values                   PCR 0-9 match the signed digest
@@ -289,7 +289,9 @@ stack protector, `_FORTIFY_SOURCE`; `make ARCH=aarch64le` builds for ARM too).
 The QNX Driver Development Kit has frameworks for serial, I2C, SPI, HID, touch, network and CAN
 devices, none for TPMs; for other devices its guide says to "follow the _Writing a Resource Manager_
 documentation to create your own resource manager". `dev-tpm-tis` is that resource manager, for the
-TPM TIS register interface.
+TPM TIS register interface. Asked whether such a driver (resmgr and `mmap_device_memory`, no DDK library)
+fits the Low-level Software category, the organiser answered "Yes, 100%"
+([forum topic 45999](https://qnx.devpost.com/forum_topics/45999-does-a-driver-built-on-the-resource-manager-framework-without-a-ddk-library-fit-low-level-software)).
 
 **Why a resource manager, not QNX's TPM driver base.** The SDP's `security.tcg.tpm.driver.base`
 package ships `tcti_tpm_driver_base.so`, a TCTI that `dlopen`s a board vendor's hardware module
