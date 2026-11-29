@@ -160,9 +160,8 @@ witnessd and witness-report.) A complete recorded run (build, boot, enroll, atta
 update, a rollback) is in [docs/evidence/golden-path.log](docs/evidence/golden-path.log), with the QNX
 boot console in [docs/evidence/qnx-console-last-boot.log](docs/evidence/qnx-console-last-boot.log); the
 signed fleet reports accepted, then rejected after a tamper, then accepted after the restore are in
-[docs/evidence/fleet-reports.log](docs/evidence/fleet-reports.log). The golden path and
-console used QEMU with KVM (`accel: -enable-kvm -cpu host` in the log); the fleet-report run used QEMU without
-KVM (TCG, `-cpu max`), where boots take longer. The film's terminal and dashboard shots come from a
+[docs/evidence/fleet-reports.log](docs/evidence/fleet-reports.log). All of these logs were recorded
+with QEMU and KVM (`accel: -enable-kvm -cpu host` in the golden path), each on its own fresh TPM. The film's terminal and dashboard shots come from a
 separate run of the same steps on its own fresh TPM, so they show a different attestation key
 (AK 366e85793f792b6b) and PIDs.
 
