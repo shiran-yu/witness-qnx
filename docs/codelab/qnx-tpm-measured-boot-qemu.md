@@ -207,8 +207,9 @@ cd ~/tpm-lab/vm
 echo '    display_msg "---> boot script changed"' >> local/snippets/ifs_start.tpm
 ```
 
-Quit QEMU (`Ctrl-a x`), run `mkqnximage --build` again, and start QEMU with the same command (swtpm
-keeps running between boots, and `tpmstate` keeps the TPM), and read PCR 4 again. Then run the host
+Quit QEMU (`Ctrl-a x`) and run `mkqnximage --build` again. swtpm exits when QEMU does, so start it
+again with the same `swtpm socket ...` command (`tpmstate` keeps the TPM), then QEMU with the same
+command, and read PCR 4 again. Then run the host
 prediction again, from `~/witness/host`, on the rebuilt `~/tpm-lab/vm/output/ifs.bin`: the prediction
 and the TPM both change, and still match each other, so the firmware measured the new IFS. A device whose PCR 4 does not match your build is not running your IFS.
 
